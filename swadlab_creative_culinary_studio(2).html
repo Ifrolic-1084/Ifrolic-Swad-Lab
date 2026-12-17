@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwadLab — Creative Culinary Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        cream: '#FAF7F2',
+                        creamDark: '#F2ECE1',
+                        charcoal: '#241F1C',
+                        charcoalLight: '#5C534E',
+                        terracotta: '#C8553D',
+                        terracottaDark: '#A63E28',
+                        sage: '#4A6B53',
+                        saffron: '#D98E04',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #FAF7F2; color: #241F1C; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @keyframes floatSteam {
+            0%, 100% { transform: translateY(0px) scale(1); opacity: 0.45; }
+            50% { transform: translateY(-7px) scale(1.06); opacity: 0.85; }
+        }
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 0.95; }
+        }
+        @keyframes sparkleTwinkle {
+            0%, 100% { transform: scale(0.8); opacity: 0.35; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+        @keyframes bubbleRise {
+            0% { transform: translateY(0); opacity: 0.85; }
+            100% { transform: translateY(-14px); opacity: 0; }
+        }
+        .steam-wisp { animation: floatSteam 3.2s ease-in-out infinite; transform-origin: center; }
+        .steam-wisp-delay { animation: floatSteam 3.8s ease-in-out 0.9s infinite; transform-origin: center; }
+        .glow-pulse { animation: pulseGlow 2.8s ease-in-out infinite; }
+        .sparkle { animation: sparkleTwinkle 2.4s ease-in-out infinite; transform-origin: center; }
+        .bubble-1 { animation: bubbleRise 1.9s ease-in infinite; }
+        .bubble-2 { animation: bubbleRise 2.3s ease-in 0.7s infinite; }
+
+        .recipe-card:hover .card-visual-inner { transform: scale(1.045); }
+        .card-visual-inner { transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed; top: 0; width: 10px; height: 10px; border-radius: 2px;
+            z-index: 120; pointer-events: none; animation: confettiFall 2.8s linear forwards;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-stone-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <button onclick="showHomeView()" class="flex items-center gap-2.5 group focus:outline-none">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-terracotta to-amber-600 text-white flex items-center justify-center shadow-md shadow-terracotta/20 group-hover:scale-105 transition-transform">
+                    <span class="text-xl">🍲</span>
+                </div>
+                <div class="text-left">
+                    <span class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-charcoal">Swad<span class="text-terracotta">Lab</span></span>
+                    <p class="hidden sm:block text-[11px] font-medium text-charcoalLight -mt-1">Creative Culinary Studio</p>
+                </div>
+            </button>
+
+            <!-- Search (Desktop) -->
+            <div class="flex-1 max-w-md hidden md:block">
+                <div class="relative">
+                    <svg class="w-4 h-4 text-charcoalLight absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+                    </svg>
+                    <input id="search-input" type="text" placeholder="Search dishes (e.g. Chai, Biryani, Litti, Dosa)..."
+                        class="w-full pl-10 pr-4 py-2.5 rounded-full bg-creamDark border border-transparent focus:border-terracotta/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-terracotta/15 text-sm transition-all">
+                </div>
+            </div>
+
+            <!-- Right Actions -->
+            <div class="flex items-center gap-2">
+                <button id="fav-filter-btn" onclick="toggleFavoritesFilter()"
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-full border border-stone-200 bg-white hover:bg-creamDark text-xs sm:text-sm font-medium transition-colors"
+                    title="Show Favorite Recipes">
+                    <span id="fav-filter-icon">🤍</span>
+                    <span class="hidden sm:inline">Saved</span>
+                    <span id="fav-count" class="px-1.5 py-0.5 rounded-full bg-creamDark text-charcoal text-[11px] font-semibold">0</span>
+                </button>
+                <button onclick="openShoppingDrawer()"
+                class="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-charcoal text-white hover:bg-terracotta text-xs sm:text-sm font-medium transition-colors shadow-sm"
+                title="Open Shopping List">
+                <span>🛒</span>
+                <span class="hidden sm:inline">List</span>
+                <span id="shop-count" class="px-1.5 py-0.5 rounded-full bg-white/20 text-white text-[11px] font-semibold">0</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<!-- LEFT & RIGHT FLOATING AD SIDEBARS (Desktop) -->
+<button onclick="openAdModal('Left Skyscraper (160×600)')"
+    class="hidden xl:flex fixed left-3 top-1/2 -translate-y-1/2 z-30 flex-col items-center justify-between w-14 py-5 px-2 rounded-2xl bg-gradient-to-b from-charcoal via-[#3A231C] to-terracotta text-white shadow-xl border border-amber-400/30 hover:scale-105 transition-transform group"
+    title="Book Your Ad on SwadLab">
+    <span class="text-lg group-hover:animate-bounce">📢</span>
+    <span class="text-[11px] font-bold tracking-[0.2em] uppercase my-4" style="writing-mode: vertical-rl; transform: rotate(180deg);">
+        Book Your Ad
+    </span>
+    <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-400 text-charcoal">ADS</span>
+</button>
+
+<button onclick="openAdModal('Right Skyscraper (160×600)')"
+    class="hidden xl:flex fixed right-3 top-1/2 -translate-y-1/2 z-30 flex-col items-center justify-between w-14 py-5 px-2 rounded-2xl bg-gradient-to-b from-terracotta via-[#3A231C] to-charcoal text-white shadow-xl border border-amber-400/30 hover:scale-105 transition-transform group"
+    title="Book Your Ad on SwadLab">
+    <span class="text-lg group-hover:animate-bounce">✨</span>
+    <span class="text-[11px] font-bold tracking-[0.2em] uppercase my-4" style="writing-mode: vertical-rl;">
+        Book Your Ad
+    </span>
+    <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-400 text-charcoal">ADS</span>
+</button>
+
+<!-- Mobile/Tablet Floating Ad Button -->
+<button onclick="openAdModal('Top Leaderboard (728×90)')"
+    class="xl:hidden fixed bottom-5 right-5 z-30 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-terracotta to-amber-600 text-white text-xs font-bold shadow-xl border border-white/20 hover:scale-105 transition-transform">
+    <span>📢</span> Book Your Ad
+</button>
+
+<!-- LEFT SIDE ADVERTISEMENT POPUP CARD -->
+<div id="left-ad-popup"
+    class="fixed left-4 bottom-5 z-40 w-64 sm:w-72 rounded-2xl bg-white border border-amber-300/80 shadow-2xl overflow-hidden transition-all duration-300">
+    <div class="bg-gradient-to-r from-charcoal via-[#3D231A] to-terracotta px-3.5 py-2 flex items-center justify-between text-white">
+        <span class="text-[10px] font-bold uppercase tracking-widest text-amber-300">✨ Sponsored Ad</span>
+        <button onclick="closeLeftAdPopup()"
+            class="w-6 h-6 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center text-xs font-bold transition-colors"
+            title="Close Ad">✕</button>
+    </div>
+    <div class="p-4">
+        <div class="flex items-start gap-3 mb-3">
+            <div class="w-11 h-11 rounded-xl bg-amber-100 text-2xl flex items-center justify-center shrink-0">
+                🍲
+            </div>
+            <div>
+                <h4 class="font-serif font-bold text-charcoal text-sm leading-snug">Promote Your Brand Here!</h4>
+                <p class="text-[11px] text-charcoalLight mt-0.5 leading-relaxed">
+                    Food lovers tak apna product, kitchen tool ya spice brand pahunchayein.
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-stone-100">
+            <span class="text-[11px] font-bold text-terracotta">Starts @ ₹2,499/mo</span>
+            <button onclick="openAdModal('Square Banner (300×250) — ₹2,499/month')"
+                class="px-3 py-1.5 rounded-full bg-terracotta text-white text-[11px] font-semibold hover:bg-terracottaDark transition-colors">
+                Book Ad →
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN CONTENT -->
+    <main class="flex-1">
+        <!-- HOME VIEW -->
+        <section id="home-view" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#2B1D17] via-[#47291D] to-[#7A3522] text-white p-6 sm:p-10 mb-8 shadow-xl">
+                <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-amber-400/15 blur-3xl pointer-events-none"></div>
+                <div class="absolute right-8 bottom-4 text-7xl sm:text-8xl opacity-20 select-none pointer-events-none">🍛</div>
+                <div class="relative z-10 max-w-2xl">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-amber-300 text-xs font-semibold tracking-wide uppercase mb-4">
+                        ✨ 101 Original Recipes • 11 Categories • Guided Timer
+                    </span>
+                    <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-3">
+                        Apna favorite dish chuno, <span class="text-amber-300 italic">pro chef ki tarah banao.</span>
+                    </h1>
+                    <p class="text-stone-200 text-sm sm:text-base leading-relaxed mb-6">
+                        North & South Indian classics se lekar Regional Specials, Drinks, Breakfast Bowls, Breads, Soups, Starters aur Desserts — har recipe ke har step ka dedicated creative visual guide, timer aur Focus Mode ready hai.
+                    </p>
+                    <!-- Mobile Search -->
+                    <div class="md:hidden relative">
+                        <svg class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+                        </svg>
+                        <input id="search-input-mobile" type="text" placeholder="Search dishes..."
+                            class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white/95 text-charcoal placeholder:text-stone-400 text-sm focus:outline-none focus:ring-2 focus:ring-terracotta">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4" id="category-pills"></div>
+
+            <!-- Secondary Filter Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <p class="text-sm text-charcoalLight font-medium">
+                    Showing <span id="result-count" class="font-bold text-charcoal">0</span> delicious recipes
+                </p>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="difficulty-filter" onchange="applyFilters()"
+                        class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-xs font-medium text-charcoal focus:outline-none focus:border-terracotta">
+                        <option value="All">All Difficulties</option>
+                        <option value="Easy">Easy</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Hard">Hard</option>
+                    </select>
+                    <select id="time-filter" onchange="applyFilters()"
+                        class="px-3 py-1.5 rounded-full bg-white border border-stone-200 text-xs font-medium text-charcoal focus:outline-none focus:border-terracotta">
+                        <option value="999">Any Time</option>
+                        <option value="20">Under 20 mins</option>
+                        <option value="35">Under 35 mins</option>
+                    </select>
+                    <button onclick="resetFilters()" class="px-3 py-1.5 rounded-full text-xs font-medium text-terracotta hover:bg-terracotta/10 transition-colors">
+                        Reset
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recipe Grid -->
+            <div id="recipe-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-stone-200/70">
+                <div class="text-5xl mb-3">🍽️</div>
+                <h3 class="font-serif text-xl font-bold text-charcoal mb-1">Koi dish nahi mili</h3>
+                <p class="text-sm text-charcoalLight mb-5">Search ya filter reset karke saare recipes explore karein.</p>
+                <button onclick="resetFilters()" class="px-5 py-2.5 rounded-full bg-terracotta text-white text-sm font-semibold hover:bg-terracottaDark transition-colors">
+                    Show All Recipes
+                </button>
+            </div>
+        </section>
+
+        <!-- RECIPE DETAIL VIEW -->
+        <section id="detail-view" class="hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <button onclick="showHomeView()" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-stone-200 text-sm font-medium hover:bg-creamDark transition-colors">
+                    ← Back to Kitchen
+                </button>
+                <div class="flex items-center gap-2">
+                    <button id="detail-fav-btn" onclick="toggleCurrentFavorite()"
+                        class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white border border-stone-200 text-sm font-medium hover:bg-creamDark transition-colors">
+                        <span>🤍</span> Save
+                    </button>
+                    <button onclick="startFocusMode(0)"
+                        class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-terracotta text-white text-sm font-semibold hover:bg-terracottaDark shadow-md shadow-terracotta/25 transition-all">
+                        ▶ Start Guided Mode
+                    </button>
+                </div>
+            </div>
+
+            <div id="detail-hero" class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8 bg-white rounded-3xl p-4 sm:p-6 border border-stone-200/80 shadow-sm"></div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- Ingredients Column -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-sm lg:sticky lg:top-24">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-serif text-xl font-bold text-charcoal">Ingredients</h2>
+                            <span id="ing-checked-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-creamDark text-charcoalLight">0/0 ready</span>
+                        </div>
+
+                        <!-- Serving Adjuster -->
+                        <div class="flex items-center justify-between p-3 rounded-2xl bg-cream mb-5">
+                            <span class="text-xs font-semibold text-charcoalLight uppercase tracking-wider">Servings</span>
+                            <div class="flex items-center gap-3">
+                                <button onclick="adjustServings(-1)" class="w-8 h-8 rounded-full bg-white border border-stone-200 font-bold text-charcoal hover:bg-creamDark transition-colors">−</button>
+                                <span id="serving-count" class="font-bold text-base w-6 text-center">2</span>
+                                <button onclick="adjustServings(1)" class="w-8 h-8 rounded-full bg-white border border-stone-200 font-bold text-charcoal hover:bg-creamDark transition-colors">+</button>
+                            </div>
+                        </div>
+
+                        <ul id="ingredients-list" class="space-y-2.5 mb-5"></ul>
+
+                        <button onclick="addMissingToShoppingList()"
+                            class="w-full py-3 rounded-2xl bg-charcoal text-white text-sm font-semibold hover:bg-terracotta transition-colors">
+                            + Add Unchecked to Shopping List
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Steps Column -->
+                <div class="lg:col-span-8 space-y-6">
+                    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200/80 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h2 class="font-serif text-xl sm:text-2xl font-bold text-charcoal">Preparation Steps</h2>
+                            <span id="progress-label" class="text-xs font-semibold text-sage">0% complete</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-creamDark overflow-hidden mb-6">
+                            <div id="cooking-progress-bar" class="h-full bg-gradient-to-r from-terracotta to-sage rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                        <div id="steps-list" class="space-y-5"></div>
+                    </div>
+
+                    <!-- Chef Tips -->
+                    <div class="bg-amber-50/80 border border-amber-200/80 rounded-3xl p-5 sm:p-6">
+                        <h3 class="font-serif text-lg font-bold text-amber-950 mb-3">👨‍🍳 Chef's Pro Tips</h3>
+                        <ul id="chef-tips-list" class="space-y-2 text-sm text-amber-900"></ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOCUS GUIDED COOKING MODE MODAL -->
+    <div id="focus-modal" class="hidden fixed inset-0 z-50 bg-charcoal/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-cream w-full max-w-3xl max-h-[92vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+            <!-- Top Bar -->
+            <div class="px-5 py-4 bg-white border-b border-stone-200 flex items-center justify-between">
+                <div>
+                    <p id="focus-recipe-name" class="font-serif font-bold text-charcoal text-base sm:text-lg"></p>
+                    <p id="focus-step-counter" class="text-xs text-charcoalLight font-medium">Step 1 of 3</p>
+                </div>
+                <button onclick="closeFocusMode()" class="w-9 h-9 rounded-full bg-creamDark hover:bg-stone-300/60 flex items-center justify-center font-bold text-charcoal transition-colors">✕</button>
+            </div>
+            <!-- Progress -->
+            <div class="w-full h-1.5 bg-stone-200">
+                <div id="focus-progress-bar" class="h-full bg-terracotta transition-all duration-300" style="width: 33%"></div>
+            </div>
+            <!-- Content -->
+            <div id="focus-body" class="p-5 sm:p-7 overflow-y-auto flex-1"></div>
+            <!-- Celebration -->
+            <div id="focus-complete" class="hidden p-8 text-center flex-1 flex flex-col items-center justify-center">
+                <div class="text-6xl mb-4">🎉</div>
+                <h3 class="font-serif text-3xl font-bold text-charcoal mb-2">Bahut Badhiya! Dish Ready Hai!</h3>
+                <p class="text-sm text-charcoalLight max-w-md mb-6">Aapne sabhi steps successfully complete kar liye. Garma-garam serve karein aur enjoy karein!</p>
+                <div class="flex flex-wrap justify-center gap-3">
+                    <button onclick="closeFocusMode()" class="px-6 py-3 rounded-full bg-terracotta text-white font-semibold text-sm hover:bg-terracottaDark transition-colors">
+                        Back to Recipe
+                    </button>
+                    <button onclick="closeFocusMode(); showHomeView();" class="px-6 py-3 rounded-full border border-stone-300 bg-white text-charcoal font-semibold text-sm hover:bg-creamDark transition-colors">
+                        Explore All Dishes
+                    </button>
+                </div>
+            </div>
+            <!-- Bottom Nav -->
+            <div id="focus-nav" class="px-5 py-4 bg-white border-t border-stone-200 flex items-center justify-between gap-3">
+                <button id="focus-prev-btn" onclick="changeFocusStep(-1)" class="px-5 py-2.5 rounded-full border border-stone-300 text-sm font-semibold hover:bg-creamDark transition-colors disabled:opacity-40">
+                    ← Previous
+                </button>
+                <span class="hidden sm:inline text-[11px] text-charcoalLight">Use ← / → arrow keys</span>
+                <button id="focus-next-btn" onclick="changeFocusStep(1)" class="px-6 py-2.5 rounded-full bg-terracotta text-white text-sm font-semibold hover:bg-terracottaDark transition-colors">
+                    Next Step →
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SHOPPING LIST DRAWER -->
+    <div id="shopping-drawer-backdrop" class="hidden fixed inset-0 z-50 bg-charcoal/50 backdrop-blur-xs" onclick="closeShoppingDrawer()"></div>
+    <aside id="shopping-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-sm bg-white shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="p-5 border-b border-stone-200 flex items-center justify-between">
+            <div>
+                <h3 class="font-serif text-xl font-bold text-charcoal">🛒 Shopping List</h3>
+                <p class="text-xs text-charcoalLight">Aapke saved ingredients</p>
+            </div>
+            <button onclick="closeShoppingDrawer()" class="w-9 h-9 rounded-full bg-creamDark hover:bg-stone-300/60 flex items-center justify-center font-bold">✕</button>
+        </div>
+        <div id="shopping-list-body" class="flex-1 overflow-y-auto p-5 space-y-2.5"></div>
+        <div class="p-4 border-t border-stone-200 bg-cream/60 flex gap-2">
+            <button onclick="copyShoppingList()" class="flex-1 py-2.5 rounded-xl bg-charcoal text-white text-xs font-semibold hover:bg-terracotta transition-colors">
+                Copy List
+            </button>
+            <button onclick="clearShoppingList()" class="px-4 py-2.5 rounded-xl border border-stone-300 text-xs font-semibold text-charcoal hover:bg-creamDark transition-colors">
+                Clear
+            </button>
+        </div>
+    </aside>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[110] px-5 py-2.5 rounded-full bg-charcoal text-white text-xs sm:text-sm font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300"></div>
+
+    <!-- BOOK YOUR AD / CONTACT US MODAL -->
+    <div id="ad-modal" class="hidden fixed inset-0 z-[70] bg-charcoal/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white w-full max-w-2xl max-h-[92vh] rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+            <!-- Header -->
+            <div class="px-6 py-4 bg-gradient-to-r from-charcoal via-[#3D231A] to-terracotta text-white flex items-center justify-between">
+                <div>
+                    <h3 class="font-serif text-xl sm:text-2xl font-bold">📢 Book Your Ad — SwadLab</h3>
+                    <p class="text-xs text-amber-200">Contact: info.ifrolic@gmail.com</p>
+                </div>
+                <button onclick="closeAdModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold text-white transition-colors">✕</button>
+            </div>
+
+            <!-- Body -->
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+                <!-- Ad Size & Pricing Table -->
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-charcoalLight mb-3">Ad Sizes & Pricing (Per Month)</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div onclick="selectAdPlan('Left/Right Skyscraper (160×600) — ₹4,999/month')"
+                            class="p-3.5 rounded-2xl border border-stone-200 bg-cream/60 hover:border-terracotta hover:bg-amber-50/50 cursor-pointer transition-all">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-bold text-sm text-charcoal">Side Skyscraper</span>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-terracotta text-white">₹4,999</span>
+                            </div>
+                            <p class="text-xs text-charcoalLight">Size: 160 × 600 px • Fixed Left/Right</p>
+                        </div>
+                        <div onclick="selectAdPlan('Top Leaderboard (728×90) — ₹3,499/month')"
+                            class="p-3.5 rounded-2xl border border-stone-200 bg-cream/60 hover:border-terracotta hover:bg-amber-50/50 cursor-pointer transition-all">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-bold text-sm text-charcoal">Top Leaderboard</span>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-terracotta text-white">₹3,499</span>
+                            </div>
+                            <p class="text-xs text-charcoalLight">Size: 728 × 90 px • High Visibility</p>
+                        </div>
+                        <div onclick="selectAdPlan('Medium Rectangle (300×250) — ₹2,499/month')"
+                            class="p-3.5 rounded-2xl border border-stone-200 bg-cream/60 hover:border-terracotta hover:bg-amber-50/50 cursor-pointer transition-all">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-bold text-sm text-charcoal">Square Banner</span>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-sage text-white">₹2,499</span>
+                            </div>
+                            <p class="text-xs text-charcoalLight">Size: 300 × 250 px • Recipe Grid</p>
+                        </div>
+                        <div onclick="selectAdPlan('Sponsored Recipe Card — ₹6,999/month')"
+                            class="p-3.5 rounded-2xl border border-amber-300 bg-amber-50/70 hover:border-terracotta cursor-pointer transition-all">
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="font-bold text-sm text-charcoal">Sponsored Recipe</span>
+                                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-charcoal text-amber-300">₹6,999</span>
+                            </div>
+                            <p class="text-xs text-charcoalLight">Custom featured brand dish slot</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact / Requirement Form -->
+                <form id="ad-booking-form" onsubmit="submitAdBooking(event)" class="space-y-3.5 pt-2 border-t border-stone-200">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-charcoalLight">Send Your Requirement</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="ad-name" type="text" required placeholder="Your Name / Brand Name *"
+                            class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:border-terracotta">
+                        <input id="ad-email" type="email" required placeholder="Your Email Address *"
+                            class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:border-terracotta">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="ad-phone" type="tel" placeholder="Phone / WhatsApp Number"
+                            class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:border-terracotta">
+                        <select id="ad-plan" required
+                            class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:border-terracotta">
+                            <option value="Left/Right Skyscraper (160×600) — ₹4,999/month">Side Skyscraper (160×600) — ₹4,999</option>
+                            <option value="Top Leaderboard (728×90) — ₹3,499/month">Top Leaderboard (728×90) — ₹3,499</option>
+                            <option value="Medium Rectangle (300×250) — ₹2,499/month">Square Banner (300×250) — ₹2,499</option>
+                            <option value="Sponsored Recipe Card — ₹6,999/month">Sponsored Recipe — ₹6,999</option>
+                        </select>
+                    </div>
+                    <textarea id="ad-message" rows="3" required placeholder="Apni requirement, duration aur campaign details likhein..."
+                        class="w-full px-4 py-2.5 rounded-xl bg-cream border border-stone-200 text-sm focus:outline-none focus:border-terracotta"></textarea>
+
+                    <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                        <button type="submit"
+                            class="flex-1 py-3 px-5 rounded-xl bg-terracotta text-white text-sm font-bold hover:bg-terracottaDark shadow-md transition-colors">
+                            📩 Send Requirement to Email
+                        </button>
+                        <button type="button" onclick="copyAdEmail()"
+                            class="py-3 px-4 rounded-xl border border-stone-300 bg-white text-charcoal text-xs font-semibold hover:bg-creamDark transition-colors">
+                            Copy Email ID
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="mt-16 border-t border-stone-200/70 bg-creamDark/50 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-charcoalLight">
+            <p><span class="font-serif font-bold text-charcoal">SwadLab</span> — Creative Visual Culinary Studio.</p>
+            <p>Press <kbd class="px-1.5 py-0.5 rounded bg-white border border-stone-300 font-mono text-[10px]">←</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white border border-stone-300 font-mono text-[10px]">→</kbd> in Focus Mode to navigate steps.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ==================== STUDIO PALETTES (11 CATEGORIES) ====================
+        const CATEGORY_STUDIOS = {
+            'North Indian Curries & Breads': {
+                bg1: '#4A1D12', bg2: '#7C2D12', bg3: '#B45309',
+                plateOuter: '#D97706', plateInner: '#FFF7ED', rim: '#FDE68A',
+                accent: '#F59E0B', pattern: 'copper', textPill: '#FFF7ED', pillBg: 'rgba(42,15,8,0.82)'
+            },
+            'Rice & Biryani': {
+                bg1: '#451A03', bg2: '#78350F', bg3: '#A16207',
+                plateOuter: '#EAB308', plateInner: '#FEFCE8', rim: '#FEF08A',
+                accent: '#FACC15', pattern: 'royal', textPill: '#FEFCE8', pillBg: 'rgba(45,20,3,0.82)'
+            },
+            'South Indian': {
+                bg1: '#14532D', bg2: '#166534', bg3: '#15803D',
+                plateOuter: '#84CC16', plateInner: '#F7FEE7', rim: '#D9F99D',
+                accent: '#A3E635', pattern: 'leaf', textPill: '#F7FEE7', pillBg: 'rgba(15,48,25,0.82)'
+            },
+            'Street Food & Snacks': {
+                bg1: '#7C2D12', bg2: '#C2410C', bg3: '#EA580C',
+                plateOuter: '#FB923C', plateInner: '#FFF7ED', rim: '#FED7AA',
+                accent: '#FDBA74', pattern: 'check', textPill: '#FFF7ED', pillBg: 'rgba(67,20,7,0.82)'
+            },
+            'Indo-Chinese & Global': {
+                bg1: '#1E1B4B', bg2: '#312E81', bg3: '#4338CA',
+                plateOuter: '#818CF8', plateInner: '#EEF2FF', rim: '#C7D2FE',
+                accent: '#A5B4FC', pattern: 'slate', textPill: '#EEF2FF', pillBg: 'rgba(20,18,56,0.82)'
+            },
+            'Sweets & Desserts': {
+                bg1: '#500724', bg2: '#831843', bg3: '#BE185D',
+                plateOuter: '#D97706', plateInner: '#FDF2F8', rim: '#FBCFE8',
+                accent: '#FDE047', pattern: 'marble', textPill: '#FDF2F8', pillBg: 'rgba(45,8,24,0.82)'
+            },
+            'Drinks & Beverages': {
+                bg1: '#0C4A6E', bg2: '#0369A1', bg3: '#0EA5E9',
+                plateOuter: '#38BDF8', plateInner: '#F0F9FF', rim: '#BAE6FD',
+                accent: '#7DD3FC', pattern: 'marble', textPill: '#F0F9FF', pillBg: 'rgba(8,47,73,0.85)'
+            },
+            'Regional Indian Specials': {
+                bg1: '#78350F', bg2: '#B45309', bg3: '#D97706',
+                plateOuter: '#F59E0B', plateInner: '#FFFBEB', rim: '#FDE68A',
+                accent: '#FCD34D', pattern: 'royal', textPill: '#FFFBEB', pillBg: 'rgba(69,26,3,0.85)'
+            },
+            'Breakfast & Healthy Bowls': {
+                bg1: '#14532D', bg2: '#15803D', bg3: '#22C55E',
+                plateOuter: '#4ADE80', plateInner: '#F0FDF4', rim: '#BBF7D0',
+                accent: '#86EFAC', pattern: 'leaf', textPill: '#F0FDF4', pillBg: 'rgba(20,83,45,0.85)'
+            },
+            'Breads & Parathas': {
+                bg1: '#431407', bg2: '#9A3412', bg3: '#C2410C',
+                plateOuter: '#FB923C', plateInner: '#FFF7ED', rim: '#FED7AA',
+                accent: '#FDBA74', pattern: 'copper', textPill: '#FFF7ED', pillBg: 'rgba(67,20,7,0.85)'
+            },
+            'Soups, Salads & Starters': {
+                bg1: '#134E4A', bg2: '#0F766E', bg3: '#14B8A6',
+                plateOuter: '#2DD4BF', plateInner: '#F0FDFA', rim: '#99F6E4',
+                accent: '#5EEAD4', pattern: 'slate', textPill: '#F0FDFA', pillBg: 'rgba(19,78,74,0.85)'
+            }
+        };
+
+        const CATEGORIES = [
+            'All',
+            'North Indian Curries & Breads',
+            'Rice & Biryani',
+            'South Indian',
+            'Street Food & Snacks',
+            'Indo-Chinese & Global',
+            'Sweets & Desserts',
+            'Drinks & Beverages',
+            'Regional Indian Specials',
+            'Breakfast & Healthy Bowls',
+            'Breads & Parathas',
+            'Soups, Salads & Starters'
+        ];
+
+        // ==================== CURATED RECIPES DATABASE ====================
+        const RECIPES = [
+            // North Indian
+            {
+                id: 'butter-chicken', name: 'Butter Chicken', category: 'North Indian Curries & Breads', emoji: '🍗',
+                time: 40, difficulty: 'Medium', calories: 490, protein: 28, carbs: 18, fat: 34, baseServings: 2,
+                description: 'Smoky tandoori-style chicken simmered in a velvety tomato, butter, cashew aur kasuri methi gravy.',
+                ingredients: [
+                    { name: 'Chicken Thighs (Boneless)', qty: 300, unit: 'g' },
+                    { name: 'Tomatoes (Pureed)', qty: 3, unit: 'pcs' },
+                    { name: 'Butter', qty: 3, unit: 'tbsp' },
+                    { name: 'Fresh Cream', qty: 0.25, unit: 'cup' },
+                    { name: 'Kasuri Methi', qty: 1, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Marinate', action: 'marinating', title: 'Marinate Chicken', text: 'Chicken ko dahi, adrak-lahsun paste, haldi, kashmiri mirch aur namak ke saath 20 min marinate karein.', tip: 'Hung curd se coating thick aur juicy rehti hai.', timer: 120 },
+                    { stage: 'Roast', action: 'frying', title: 'Sear Golden Brown', text: 'Pan mein butter garam karke chicken pieces ko high flame par smoky golden char tak pakayein.', tip: 'Pieces ko overcrowd na karein.', timer: 300 },
+                    { stage: 'Blend', action: 'blending', title: 'Silky Tomato-Cashew Gravy', text: 'Tamatar, bhige kaju aur whole spices ko soft pakakar smooth blend aur chhaan lein.', tip: 'Fine sieve se restaurant velvet finish aata hai.', timer: 180 },
+                    { stage: 'Simmer', action: 'simmering', title: 'Finish with Butter & Cream', text: 'Gravy mein seared chicken, butter, fresh cream aur crushed kasuri methi daal kar 8 min slow simmer karein.', tip: 'End mein 1 tsp sugar/honey tang balance karta hai.', timer: 240 },
+                    { stage: 'Serve', action: 'plating', title: 'Garnish & Serve Hot', text: 'Cream swirl aur fresh dhaniya se garnish karke butter naan ke saath serve karein.', tip: 'Garma-garam garlic naan ke saath best.', timer: 0 }
+                ],
+                tips: ['Kashmiri laal mirch teekhepan ke bina rich red color deti hai.', 'Kasuri methi ko haathon se halka rub karke daalein.']
+            },
+            {
+                id: 'paneer-tikka-masala', name: 'Paneer Tikka Masala', category: 'North Indian Curries & Breads', emoji: '🧀',
+                time: 35, difficulty: 'Medium', calories: 420, protein: 19, carbs: 16, fat: 30, baseServings: 2,
+                description: 'Char-grilled spiced paneer aur bell peppers rich smoky onion-tomato masala gravy mein.',
+                ingredients: [
+                    { name: 'Paneer Cubes', qty: 250, unit: 'g' },
+                    { name: 'Capsicum & Onion Cubes', qty: 1, unit: 'cup' },
+                    { name: 'Thick Curd', qty: 0.35, unit: 'cup' },
+                    { name: 'Tomato Puree', qty: 1, unit: 'cup' },
+                    { name: 'Garam Masala', qty: 1, unit: 'tsp' }
+                ],
+                steps: [
+                    { stage: 'Marinate', action: 'marinating', title: 'Coat Paneer Tikka', text: 'Curd, besan, ajwain, haldi aur mirch paste mein paneer aur veggies coat karein.', tip: '1 tbsp roasted besan masala chipkaaye rakhta hai.', timer: 120 },
+                    { stage: 'Grill', action: 'baking', title: 'Char on Tawa', text: 'Garam pan par paneer aur capsicum ko char spots aane tak roast karein.', tip: 'High heat par quick flip karein.', timer: 240 },
+                    { stage: 'Simmer', action: 'simmering', title: 'Cook Rich Masala', text: 'Onion-tomato puree aur spices ko oil chhodne tak bhunein aur paneer milayein.', tip: 'Thoda cream drizzle karein.', timer: 300 },
+                    { stage: 'Serve', action: 'plating', title: 'Plate with Naan', text: 'Fresh dhaniya daal kar laccha paratha ya naan ke saath serve karein.', tip: 'Lemon wedges saath rakhein.', timer: 0 }
+                ],
+                tips: ['Paneer ko garam paani mein 5 min rakhne se extra soft rehta hai.']
+            },
+            {
+                id: 'dal-makhani', name: 'Creamy Dal Makhani', category: 'North Indian Curries & Breads', emoji: '🫘',
+                time: 45, difficulty: 'Medium', calories: 380, protein: 15, carbs: 42, fat: 16, baseServings: 2,
+                description: 'Slow-simmered black urad dal aur rajma enriched with white butter, tomato puree aur cream.',
+                ingredients: [
+                    { name: 'Whole Black Urad Dal', qty: 0.75, unit: 'cup' },
+                    { name: 'Rajma', qty: 2, unit: 'tbsp' },
+                    { name: 'Butter', qty: 3, unit: 'tbsp' },
+                    { name: 'Tomato Puree', qty: 0.75, unit: 'cup' },
+                    { name: 'Fresh Cream', qty: 3, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Boil', action: 'steaming', title: 'Pressure Cook Dal', text: 'Overnight soaked urad dal aur rajma ko soft hone tak cook karke halka mash karein.', tip: 'Dal ko achhe se rub karke dhoyne se creamy texture milta hai.', timer: 360 },
+                    { stage: 'Simmer', action: 'simmering', title: 'Slow Simmer in Butter', text: 'Butter, garlic, kashmiri mirch aur tomato puree mein dal ko 15 min low flame par simmer karein.', tip: 'Jitna slow pakegi utna dhaba taste aayega.', timer: 300 },
+                    { stage: 'Serve', action: 'plating', title: 'Swirl Cream & Serve', text: 'Fresh cream swirl aur kasuri methi daal kar jeera rice ya naan ke saath serve karein.', tip: 'Serve karne se pehle ek extra dollop butter.', timer: 0 }
+                ],
+                tips: ['Low flame par beech-beech mein stir karte rahein taaki tale par na lage.']
+            },
+            // Rice & Biryani
+            {
+                id: 'hyderabadi-biryani', name: 'Hyderabadi Veg Biryani', category: 'Rice & Biryani', emoji: '🍚',
+                time: 45, difficulty: 'Hard', calories: 460, protein: 11, carbs: 72, fat: 14, baseServings: 2,
+                description: 'Fragrant saffron basmati rice layered with spiced veggies, birista, mint aur ghee dum.',
+                ingredients: [
+                    { name: 'Aged Basmati Rice', qty: 1, unit: 'cup' },
+                    { name: 'Mixed Veggies & Paneer', qty: 1.5, unit: 'cups' },
+                    { name: 'Crispy Fried Onions (Birista)', qty: 0.5, unit: 'cup' },
+                    { name: 'Curd & Biryani Masala', qty: 0.5, unit: 'cup' },
+                    { name: 'Saffron Milk & Mint', qty: 3, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Marinate', action: 'marinating', title: 'Marinate Veggies', text: 'Veggies ko curd, birista, mint, adrak-lahsun aur biryani masala mein coat karein.', tip: 'Fresh pudina aroma ka secret hai.', timer: 120 },
+                    { stage: 'Boil', action: 'steaming', title: 'Parboil Basmati Rice', text: 'Whole spices wale ubalte paani mein rice ko 70% pakakar drain karein.', tip: '1 tsp oil se daane khile-khile rehte hain.', timer: 240 },
+                    { stage: 'Simmer', action: 'simmering', title: 'Layer & Dum Cook', text: 'Handi mein veggies aur rice ki layer banakar saffron milk, ghee aur birista daal kar 12 min dum dein.', tip: 'Lid tight seal karein taaki steam bahar na nikle.', timer: 300 },
+                    { stage: 'Serve', action: 'plating', title: 'Fluff & Serve with Raita', text: 'Side se gently fluff karke burhani raita ke saath serve karein.', tip: '10 min rest ke baad hi lid kholein.', timer: 0 }
+                ],
+                tips: ['Hamesha long-grain aged basmati rice hi use karein.']
+            },
+            {
+                id: 'veg-fried-rice', name: 'Indo-Chinese Fried Rice', category: 'Rice & Biryani', emoji: '🥢',
+                time: 20, difficulty: 'Easy', calories: 350, protein: 8, carbs: 58, fat: 9, baseServings: 2,
+                description: 'High-flame smoky wok-tossed rice crunchy carrot, beans, spring onion aur soy sauce ke saath.',
+                ingredients: [
+                    { name: 'Cooked Cold Rice', qty: 2, unit: 'cups' },
+                    { name: 'Finely Chopped Veggies', qty: 1, unit: 'cup' },
+                    { name: 'Soy Sauce & Vinegar', qty: 1.5, unit: 'tbsp' },
+                    { name: 'Garlic & Spring Onion', qty: 3, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Prep', action: 'chopping', title: 'Dice Crunchy Veggies', text: 'Carrot, beans, capsicum aur garlic ko uniform barik kaat lein.', tip: 'Uniform chopping se barabar cooking hoti hai.', timer: 0 },
+                    { stage: 'Toss', action: 'frying', title: 'High-Flame Wok Toss', text: 'Tez aanch par garlic aur veggies 2 min toss karke rice, soy sauce aur pepper milayein.', tip: 'Cold rice sticky nahi hota.', timer: 180 },
+                    { stage: 'Serve', action: 'plating', title: 'Top Spring Onions', text: 'Spring onion greens sprinkle karke Manchurian ke saath serve karein.', tip: 'Turant garma-garam serve karein.', timer: 0 }
+                ],
+                tips: ['Veggies ko crunchy hi rakhein, overcook na karein.']
+            },
+            // South Indian
+            {
+                id: 'masala-dosa', name: 'Crispy Masala Dosa', category: 'South Indian', emoji: '🥞',
+                time: 30, difficulty: 'Medium', calories: 360, protein: 8, carbs: 60, fat: 10, baseServings: 2,
+                description: 'Paper-thin golden fermented crepe filled with spiced potato masala, served with chutney & sambar.',
+                ingredients: [
+                    { name: 'Fermented Dosa Batter', qty: 1.5, unit: 'cups' },
+                    { name: 'Boiled Potatoes', qty: 2, unit: 'pcs' },
+                    { name: 'Onion, Curry Leaves & Rai', qty: 0.5, unit: 'cup' },
+                    { name: 'Ghee / Oil', qty: 2, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Cook', action: 'frying', title: 'Prepare Aloo Masala', text: 'Rai, curry leaves, pyaaz aur haldi bhun kar mashed potatoes aur dhaniya mix karein.', tip: 'Thoda paani sprinkle karne se masala moist rehta hai.', timer: 180 },
+                    { stage: 'Crisp', action: 'frying', title: 'Spread Thin Golden Dosa', text: 'Garam tawa par batter ko circular motion mein patla failayein aur ghee drizzle karein.', tip: 'Tawa ko halka paani chhidak kar wipe karein.', timer: 180 },
+                    { stage: 'Serve', action: 'plating', title: 'Fill, Roll & Serve', text: 'Center mein aloo masala rakh kar crisp roll karein aur coconut chutney ke saath serve karein.', tip: 'Garma-garam serve karein.', timer: 0 }
+                ],
+                tips: ['Batter room temperature par hona chahiye spreading se pehle.']
+            },
+            // Street Food
+            {
+                id: 'chole-bhature', name: 'Punjabi Chole Bhature', category: 'Street Food & Snacks', emoji: '🫓',
+                time: 40, difficulty: 'Medium', calories: 540, protein: 16, carbs: 70, fat: 22, baseServings: 2,
+                description: 'Tangy dark-spiced Amritsari chole served alongside airy, golden-puffed crispy bhature.',
+                ingredients: [
+                    { name: 'Boiled Chickpeas (Chole)', qty: 1.5, unit: 'cups' },
+                    { name: 'Maida & Suji (for Bhature)', qty: 1.5, unit: 'cups' },
+                    { name: 'Onion-Tomato Masala', qty: 1, unit: 'cup' },
+                    { name: 'Chole Masala & Tea Bag', qty: 2, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Dough', action: 'kneading', title: 'Knead Soft Bhature Dough', text: 'Maida, suji, curd aur pinch baking soda se soft dough gundh kar 20 min rest dein.', tip: 'Suji outer crispness deti hai.', timer: 180 },
+                    { stage: 'Simmer', action: 'simmering', title: 'Cook Spicy Chole', text: 'Onion-tomato masala mein chole masala aur boiled chole ko 12 min rich gaadha simmer karein.', tip: 'Tea bag boil karne se authentic dark color aata hai.', timer: 300 },
+                    { stage: 'Fry', action: 'frying', title: 'Fry Puffed Bhature', text: 'Hot oil mein oval rolled bhatura daal kar gentle press karein aur golden puff karein.', tip: 'Oil achha garam hona zaroori hai.', timer: 180 },
+                    { stage: 'Serve', action: 'plating', title: 'Serve with Pickled Onion', text: 'Chole, bhature, hari mirch aur pyaaz ke lachhe ke saath serve karein.', tip: 'Aam ka aachar combo ko next level le jata hai.', timer: 0 }
+                ],
+                tips: ['Ginger juliennes aur ghee tadka chole ke upar daalein.']
+            },
+            // Indo-Chinese & Global
+            {
+                id: 'veg-hakka-noodles', name: 'Street Veg Hakka Noodles', category: 'Indo-Chinese & Global', emoji: '🍜',
+                time: 22, difficulty: 'Easy', calories: 380, protein: 9, carbs: 62, fat: 10, baseServings: 2,
+                description: 'Springy wok-tossed noodles with crisp julienned cabbage, carrots, peppers aur garlic-soy glaze.',
+                ingredients: [
+                    { name: 'Boiled Hakka Noodles', qty: 200, unit: 'g' },
+                    { name: 'Shredded Cabbage & Carrot', qty: 1.5, unit: 'cups' },
+                    { name: 'Capsicum & Spring Onion', qty: 0.75, unit: 'cup' },
+                    { name: 'Soy, Chilli & Vinegar', qty: 2, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Boil', action: 'steaming', title: 'Boil Noodles Al Dente', text: 'Noodles ko 85% boil karke thande paani se rinse karein aur 1 tsp oil coat karein.', tip: 'Isse noodles bilkul nahi chipakte.', timer: 240 },
+                    { stage: 'Toss', action: 'frying', title: 'Stir-Fry on High Flame', text: 'Garlic, shredded veggies aur sauces ko high flame par 2 min toss karke noodles mix karein.', tip: 'Do forks use karke gently toss karein.', timer: 180 },
+                    { stage: 'Serve', action: 'plating', title: 'Serve Piping Hot', text: 'Spring onion greens aur chilli oil ke saath serve karein.', tip: 'Manchurian ke saath unbeatable.', timer: 0 }
+                ],
+                tips: ['Veggies ko patla julienne kaatne se exact street style bite milta hai.']
+            },
+            {
+                id: 'margherita-pizza', name: 'Classic Margherita Pizza', category: 'Indo-Chinese & Global', emoji: '🍕',
+                time: 30, difficulty: 'Medium', calories: 470, protein: 18, carbs: 58, fat: 18, baseServings: 2,
+                description: 'Hand-stretched golden crust topped with tangy basil-tomato sauce aur bubbling mozzarella cheese.',
+                ingredients: [
+                    { name: 'Pizza Dough Ball', qty: 1, unit: 'pc' },
+                    { name: 'Tomato Basil Sauce', qty: 0.35, unit: 'cup' },
+                    { name: 'Mozzarella Cheese', qty: 1, unit: 'cup' },
+                    { name: 'Fresh Basil & Olive Oil', qty: 1, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Dough', action: 'kneading', title: 'Stretch Crust & Sauce', text: 'Dough ko gently stretch karke crispy rim banayein aur tomato sauce evenly failayein.', tip: 'Center halka patla aur edges mota rakhein.', timer: 120 },
+                    { stage: 'Bake', action: 'baking', title: 'Bake Until Bubbling', text: 'Mozzarella daal kar preheated oven (220°C) mein 12 min golden crust tak bake karein.', tip: 'Preheat karna crispy base ke liye essential hai.', timer: 300 },
+                    { stage: 'Serve', action: 'plating', title: 'Top Basil & Slice', text: 'Fresh basil leaves, chilli flakes aur olive oil drizzle karke hot slice karein.', tip: 'Serve immediately.', timer: 0 }
+                ],
+                tips: ['Fresh mozzarella ko slice karke use karne se airy melt aata hai.']
+            },
+            // Sweets & Desserts
+            {
+                id: 'gulab-jamun', name: 'Royal Gulab Jamun', category: 'Sweets & Desserts', emoji: '🍮',
+                time: 35, difficulty: 'Medium', calories: 390, protein: 6, carbs: 64, fat: 12, baseServings: 2,
+                description: 'Melt-in-mouth golden khoya dumplings soaked in warm saffron, cardamom aur rose sugar syrup.',
+                ingredients: [
+                    { name: 'Khoya / Milk Powder', qty: 1, unit: 'cup' },
+                    { name: 'Maida', qty: 2, unit: 'tbsp' },
+                    { name: 'Sugar (for Syrup)', qty: 1, unit: 'cup' },
+                    { name: 'Cardamom, Rose Water & Saffron', qty: 1, unit: 'tsp' }
+                ],
+                steps: [
+                    { stage: 'Simmer', action: 'simmering', title: 'Boil Aromatic Syrup', text: 'Sugar aur paani ko elaichi, kesar ke saath sticky 1-taar se pehle tak ubaal lein.', tip: 'Rose water gas band karke milayein.', timer: 240 },
+                    { stage: 'Dough', action: 'kneading', title: 'Shape Crack-Free Balls', text: 'Khoya, maida aur thoda milk mila kar smooth soft dough se chhote balls banayein.', tip: 'Crack-free balls fry karte waqt nahi phatte.', timer: 180 },
+                    { stage: 'Fry', action: 'frying', title: 'Slow Fry Golden Brown', text: 'Low-medium heat par gently stir karte hue dark golden brown fry karein.', tip: 'High flame par andar se kacche reh jate hain.', timer: 300 },
+                    { stage: 'Serve', action: 'plating', title: 'Soak & Garnish Pista', text: 'Warm syrup mein 20 min soak karke chopped pistachio ke saath serve karein.', tip: 'Vanilla ice cream ke saath warm serve karein.', timer: 0 }
+                ],
+                tips: ['Syrup halka warm (garm nahi) hona chahiye jab jamun dalein.']
+            },
+            // Drinks & Beverages
+            {
+                id: 'masala-chai', name: 'Kadak Masala Chai', category: 'Drinks & Beverages', emoji: '☕',
+                time: 10, difficulty: 'Easy', calories: 110, protein: 3, carbs: 14, fat: 4, baseServings: 2,
+                description: 'Freshly pounded adrak, elaichi aur whole spices ke saath ubli hui comforting Indian chai.',
+                ingredients: [
+                    { name: 'Milk & Water', qty: 2, unit: 'cups' },
+                    { name: 'Tea Leaves', qty: 2, unit: 'tsp' },
+                    { name: 'Crushed Ginger & Cardamom', qty: 1, unit: 'tbsp' },
+                    { name: 'Sugar', qty: 2, unit: 'tsp' }
+                ],
+                steps: [
+                    { stage: 'Boil', action: 'steaming', title: 'Infuse Spices in Water', text: 'Paani mein adrak, elaichi aur laung daal kar 2 min ubaalein.', tip: 'Spices hamesha crush karke daalein.', timer: 120 },
+                    { stage: 'Simmer', action: 'simmering', title: 'Brew Tea & Milk', text: 'Chai patti, sugar aur milk daal kar 3 min rich golden hone tak simmer karein.', tip: 'Chamach se upar-niche karne se airy jhaag banta hai.', timer: 180 },
+                    { stage: 'Serve', action: 'plating', title: 'Strain & Serve Hot', text: 'Kulhad ya cup mein chhaan kar garma-garam serve karein.', tip: 'Biscuits ya pakora ke saath best.', timer: 0 }
+                ],
+                tips: ['Full-cream milk lene se chai zyada kadak aur creamy banti hai.']
+            },
+            {
+                id: 'cold-coffee', name: 'Cafe Style Cold Coffee', category: 'Drinks & Beverages', emoji: '🧋',
+                time: 8, difficulty: 'Easy', calories: 220, protein: 6, carbs: 32, fat: 7, baseServings: 2,
+                description: 'Frothy, chilled creamy iced coffee topped with vanilla ice cream aur cocoa dust.',
+                ingredients: [
+                    { name: 'Chilled Milk', qty: 2, unit: 'cups' },
+                    { name: 'Instant Coffee', qty: 2, unit: 'tsp' },
+                    { name: 'Sugar', qty: 2, unit: 'tbsp' },
+                    { name: 'Ice Cubes', qty: 6, unit: 'pcs' }
+                ],
+                steps: [
+                    { stage: 'Blend', action: 'blending', title: 'Blend Until Frothy', text: 'Warm paani mein coffee ghul kar milk, sugar aur ice cubes ke saath 1 min blend karein.', tip: 'Glass ke andar chocolate syrup swirl karein.', timer: 60 },
+                    { stage: 'Serve', action: 'plating', title: 'Top with Ice Cream', text: 'Tall glasses mein pour karke cocoa powder dust karein.', tip: 'Turant chilled serve karein.', timer: 0 }
+                ],
+                tips: ['Thick cafe texture ke liye 1 scoop vanilla ice cream saath blend karein.']
+            },
+            // Regional Indian Specials
+            {
+                id: 'litti-chokha', name: 'Bihari Litti Chokha', category: 'Regional Indian Specials', emoji: '🔥',
+                time: 45, difficulty: 'Medium', calories: 420, protein: 14, carbs: 58, fat: 14, baseServings: 2,
+                description: 'Smoky ghee-dipped roasted wheat balls stuffed with spiced sattu aur tangy baingan-aloo chokha.',
+                ingredients: [
+                    { name: 'Wheat Flour', qty: 1.5, unit: 'cups' },
+                    { name: 'Roasted Chana Sattu', qty: 0.75, unit: 'cup' },
+                    { name: 'Roasted Brinjal & Potato', qty: 2, unit: 'cups' },
+                    { name: 'Mustard Oil & Ghee', qty: 3, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Dough', action: 'kneading', title: 'Stuff Sattu Littis', text: 'Sattu mein achar masala, lahsun, ajwain aur sarson tel mila kar atta dough mein bhar lein.', tip: 'Dough halka tight rakhein.', timer: 180 },
+                    { stage: 'Bake', action: 'baking', title: 'Roast Until Smoky', text: 'Oven ya appe pan mein golden cracks aane tak slow roast karein.', tip: 'Har side se palat kar sekein.', timer: 360 },
+                    { stage: 'Serve', action: 'plating', title: 'Dip in Ghee & Serve', text: 'Garam litti ko pure ghee mein dip karke sarson oil wale chokha ke saath serve karein.', tip: 'Hari chutney zaroor saath rakhein.', timer: 0 }
+                ],
+                tips: ['Chokha mein kacha sarson ka tel authentic Bihari swad deta hai.']
+            },
+            // Breakfast & Healthy Bowls
+            {
+                id: 'kanda-poha', name: 'Indori Kanda Poha', category: 'Breakfast & Healthy Bowls', emoji: '🥣',
+                time: 18, difficulty: 'Easy', calories: 250, protein: 6, carbs: 42, fat: 7, baseServings: 2,
+                description: 'Light, fluffy flattened rice tossed with pyaaz, roasted peanuts, curry leaves aur nimbu.',
+                ingredients: [
+                    { name: 'Thick Poha', qty: 1.5, unit: 'cups' },
+                    { name: 'Chopped Onion', qty: 0.5, unit: 'cup' },
+                    { name: 'Roasted Peanuts', qty: 3, unit: 'tbsp' },
+                    { name: 'Lemon & Coriander', qty: 2, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Prep', action: 'chopping', title: 'Rinse & Drain Poha', text: 'Poha ko strainer mein 2 baar dho kar 5 min phoolne dein.', tip: 'Soak mat karein, sirf rinse karein.', timer: 0 },
+                    { stage: 'Cook', action: 'frying', title: 'Toss with Tadka', text: 'Tel mein rai, saunf, curry leaves, peanuts, pyaaz aur haldi bhun kar poha mix karein.', tip: 'Chutki bhar sugar taste balance karta hai.', timer: 180 },
+                    { stage: 'Serve', action: 'plating', title: 'Garnish Sev & Lemon', text: 'Fresh dhaniya, lemon juice aur sev daal kar serve karein.', tip: 'Anar ke daane colour add karte hain.', timer: 0 }
+                ],
+                tips: ['Hamesha thick/medium poha hi use karein.']
+            },
+            // Breads & Parathas
+            {
+                id: 'gobi-paratha', name: 'Punjabi Gobi Paratha', category: 'Breads & Parathas', emoji: '🫓',
+                time: 25, difficulty: 'Easy', calories: 330, protein: 8, carbs: 48, fat: 12, baseServings: 2,
+                description: 'Crispy whole wheat flatbread stuffed with spiced grated cauliflower, ajwain aur dhaniya.',
+                ingredients: [
+                    { name: 'Wheat Flour Dough', qty: 2, unit: 'cups' },
+                    { name: 'Grated Cauliflower', qty: 1.5, unit: 'cups' },
+                    { name: 'Ginger, Chilli & Dhaniya', qty: 2, unit: 'tbsp' },
+                    { name: 'Desi Ghee', qty: 2, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Prep', action: 'chopping', title: 'Prep Dry Gobi Stuffing', text: 'Grated gobhi ka paani nichod kar ajwain, mirch, amchur aur dhaniya milayein.', tip: 'Namak belne se just pehle milayein.', timer: 0 },
+                    { stage: 'Roll', action: 'kneading', title: 'Stuff & Roll Gently', text: 'Dough mein filling seal karke light pressure se bel lein.', tip: 'Dry atta use karein.', timer: 120 },
+                    { stage: 'Cook', action: 'frying', title: 'Crisp on Tawa', text: 'Ghee lagakar dono taraf golden brown crisp sekein.', tip: 'Dahi aur butter ke saath serve karein.', timer: 180 }
+                ],
+                tips: ['Gobhi ko nichodne se paratha bilkul nahi phatta.']
+            },
+            // Soups, Salads & Starters
+            {
+                id: 'tomato-soup', name: 'Creamy Tomato Soup', category: 'Soups, Salads & Starters', emoji: '🍅',
+                time: 25, difficulty: 'Easy', calories: 160, protein: 4, carbs: 22, fat: 6, baseServings: 2,
+                description: 'Velvety roasted tomato-garlic soup topped with crunchy butter croutons aur cream swirl.',
+                ingredients: [
+                    { name: 'Ripe Red Tomatoes', qty: 4, unit: 'pcs' },
+                    { name: 'Carrot & Garlic', qty: 0.5, unit: 'cup' },
+                    { name: 'Butter & Cream', qty: 2, unit: 'tbsp' },
+                    { name: 'Black Pepper & Croutons', qty: 1, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Simmer', action: 'simmering', title: 'Cook Tomatoes Soft', text: 'Butter mein garlic, carrot aur tamatar ko 10 min soft hone tak pakayein.', tip: 'Carrot natural sweetness aur body deta hai.', timer: 300 },
+                    { stage: 'Blend', action: 'blending', title: 'Blend & Strain Silky', text: 'Smooth blend karke fine sieve se chhaan lein aur 3 min ubaalein.', tip: 'Fresh basil leaf add karein.', timer: 120 },
+                    { stage: 'Serve', action: 'plating', title: 'Top with Croutons', text: 'Cream swirl, black pepper aur crisp croutons ke saath serve karein.', tip: 'Garma-garam serve karein.', timer: 0 }
+                ],
+                tips: ['Pinch sugar tomato ki khattas balance karta hai.']
+            }
+        ];
+
+        // ==================== EXPANDED CATALOG (85 MORE = 101 TOTAL RECIPES) ====================
+        const EXTRA_RECIPES = [
+            // North Indian Curries & Breads (+10)
+            ['kadai-paneer', 'Kadai Paneer', 'North Indian Curries & Breads', '🥘', 30, 'Medium', 410, 18, 16, 28, 'Freshly pounded kadai masala ke saath paneer aur bell peppers.', 'frying', 'simmering'],
+            ['shahi-paneer', 'Shahi Paneer', 'North Indian Curries & Breads', '👑', 35, 'Medium', 460, 17, 19, 34, 'Royal kaju-cream-saffron gravy mein soft paneer cubes.', 'blending', 'simmering'],
+            ['malai-kofta', 'Malai Kofta', 'North Indian Curries & Breads', '🧆', 45, 'Hard', 520, 14, 34, 36, 'Crispy paneer-potato dumplings rich creamy tomato gravy mein.', 'frying', 'simmering'],
+            ['rajma-masala', 'Punjabi Rajma Masala', 'North Indian Curries & Breads', '🫘', 40, 'Easy', 340, 15, 48, 9, 'Thick spiced red kidney beans curry, best with jeera rice.', 'steaming', 'simmering'],
+            ['bhindi-masala', 'Crispy Bhindi Masala', 'North Indian Curries & Breads', '🫛', 25, 'Easy', 210, 5, 22, 11, 'Chatpati okra fry with onion, tomato aur amchur.', 'chopping', 'frying'],
+            ['aloo-gobi', 'Dhaba Aloo Gobi', 'North Indian Curries & Breads', '🥔', 25, 'Easy', 240, 6, 32, 10, 'Golden roasted gobhi aur aloo tossed with jeera-ginger masala.', 'chopping', 'frying'],
+            ['matar-paneer', 'Classic Matar Paneer', 'North Indian Curries & Breads', '🟢', 30, 'Easy', 370, 16, 24, 22, 'Sweet green peas aur soft paneer in homely tomato gravy.', 'blending', 'simmering'],
+            ['chana-masala', 'Amritsari Chana Masala', 'North Indian Curries & Breads', '🍲', 35, 'Easy', 330, 14, 46, 10, 'Tangy chickpea curry cooked with anardana aur garam masala.', 'steaming', 'simmering'],
+            ['palak-paneer', 'Velvet Palak Paneer', 'North Indian Curries & Breads', '🥬', 30, 'Medium', 320, 18, 12, 22, 'Vibrant blanched spinach puree tempered with garlic aur ghee.', 'blending', 'simmering'],
+            ['dum-aloo', 'Kashmiri Dum Aloo', 'North Indian Curries & Breads', '🥔', 40, 'Medium', 360, 7, 40, 18, 'Baby potatoes simmered in smoky fennel-curd-kashmiri gravy.', 'frying', 'simmering'],
+
+            // Rice & Biryani (+9)
+            ['schezwan-rice', 'Schezwan Fried Rice', 'Rice & Biryani', '🌶️', 20, 'Easy', 370, 8, 60, 11, 'Fiery red wok-tossed rice with crunchy veggies aur schezwan sauce.', 'chopping', 'frying'],
+            ['paneer-biryani', 'Paneer Tikka Biryani', 'Rice & Biryani', '🍛', 45, 'Hard', 490, 18, 62, 18, 'Charred paneer tikka layered with saffron basmati dum rice.', 'marinating', 'simmering'],
+            ['mushroom-pulao', 'Garlic Mushroom Pulao', 'Rice & Biryani', '🍄', 30, 'Easy', 330, 9, 52, 9, 'Aromatic basmati pulao cooked with buttery sautéed mushrooms.', 'chopping', 'steaming'],
+            ['kashmiri-pulao', 'Royal Kashmiri Pulao', 'Rice & Biryani', '🌰', 30, 'Medium', 410, 8, 64, 14, 'Mild sweet saffron rice loaded with dry fruits aur pomegranate.', 'frying', 'steaming'],
+            ['lemon-rice', 'South Lemon Rice', 'Rice & Biryani', '🍋', 15, 'Easy', 290, 6, 48, 8, 'Zesty turmeric rice with roasted peanuts, rai aur curry leaves.', 'frying', 'plating'],
+            ['coconut-rice', 'Creamy Coconut Rice', 'Rice & Biryani', '🥥', 20, 'Easy', 340, 6, 46, 14, 'Fragrant fresh grated coconut rice tempered with cashew aur chana dal.', 'frying', 'steaming'],
+            ['tomato-rice', 'Spicy Tomato Rice', 'Rice & Biryani', '🍅', 20, 'Easy', 310, 7, 52, 8, 'One-pot tangy masala tomato rice with mint aur whole spices.', 'chopping', 'simmering'],
+            ['moong-khichdi', 'Comfort Moong Khichdi', 'Rice & Biryani', '🥣', 25, 'Easy', 280, 12, 44, 6, 'Light ghee-tempered yellow moong dal & rice one-pot meal.', 'steaming', 'simmering'],
+            ['jeera-rice', 'Restaurant Jeera Rice', 'Rice & Biryani', '🍚', 20, 'Easy', 270, 5, 48, 6, 'Fluffy long-grain basmati rice aromatic with toasted cumin & ghee.', 'steaming', 'plating'],
+
+            // South Indian (+9)
+            ['rava-dosa', 'Crispy Rava Dosa', 'South Indian', '🥞', 20, 'Easy', 290, 6, 46, 9, 'Instant lacy semolina crepe spiced with jeera, pepper aur onion.', 'blending', 'frying'],
+            ['ven-pongal', 'Ghee Ven Pongal', 'South Indian', '🥣', 25, 'Easy', 330, 9, 44, 12, 'Comforting rice-moong khichdi tempered with black pepper & cashews.', 'steaming', 'simmering'],
+            ['kerala-appam', 'Soft Kerala Appam', 'South Indian', '⚪', 25, 'Medium', 240, 5, 42, 5, 'Lacy crispy-edged rice hoppers with soft fluffy coconut center.', 'blending', 'frying'],
+            ['pesarattu', 'Andhra Pesarattu', 'South Indian', '💚', 25, 'Easy', 260, 14, 38, 6, 'High-protein green moong dal dosa with ginger chutney.', 'blending', 'frying'],
+            ['tomato-rasam', 'Pepper Tomato Rasam', 'South Indian', '🍵', 20, 'Easy', 95, 3, 14, 3, 'Tangy tamarind-tomato broth with garlic, pepper aur curry leaves.', 'simmering', 'plating'],
+            ['coconut-chutney', 'Fresh Coconut Chutney', 'South Indian', '🥥', 10, 'Easy', 140, 3, 8, 11, 'Creamy ground coconut chutney with sizzling mustard-curry tadka.', 'blending', 'frying'],
+            ['mysore-bonda', 'Crispy Mysore Bonda', 'South Indian', '🟡', 20, 'Easy', 310, 6, 36, 15, 'Fluffy deep-fried savory curd fritters with coconut & chilli.', 'kneading', 'frying'],
+            ['rava-idli', 'Soft Rava Idli', 'South Indian', '⚪', 20, 'Easy', 220, 7, 36, 5, 'Steamed spiced semolina cakes topped with golden roasted cashew.', 'marinating', 'steaming'],
+            ['medu-vada', 'Crunchy Medu Vada', 'South Indian', '🍩', 30, 'Medium', 340, 10, 38, 16, 'Golden savory urad dal doughnuts crispy outside, airy inside.', 'blending', 'frying'],
+
+            // Street Food & Snacks (+9)
+            ['dahi-puri', 'Bombay Dahi Puri', 'Street Food & Snacks', '🥟', 15, 'Easy', 280, 6, 42, 9, 'Crisp puris stuffed with aloo, chilled sweet curd, chutneys & sev.', 'chopping', 'plating'],
+            ['bhel-puri', 'Mumbai Bhel Puri', 'Street Food & Snacks', '🥗', 10, 'Easy', 220, 5, 36, 6, 'Crunchy puffed rice chaat tossed with onion, tamatar & tangy chutneys.', 'chopping', 'plating'],
+            ['chole-kulche', 'Delhi Chole Kulche', 'Street Food & Snacks', '🫓', 25, 'Easy', 430, 13, 62, 14, 'Buttery toasted kulchas served with zesty matar chole.', 'steaming', 'frying'],
+            ['kutchi-dabeli', 'Kutchi Dabeli', 'Street Food & Snacks', '🍔', 20, 'Easy', 310, 6, 46, 11, 'Sweet-spicy potato pav topped with masala peanuts, anar & sev.', 'frying', 'plating'],
+            ['bread-pakora', 'Stuffed Bread Pakora', 'Street Food & Snacks', '🥪', 25, 'Easy', 380, 9, 44, 18, 'Crispy besan-coated bread triangles stuffed with spiced aloo.', 'frying', 'plating'],
+            ['moong-chilla', 'Moong Dal Chilla', 'Street Food & Snacks', '🥞', 20, 'Easy', 240, 14, 30, 7, 'Savory protein-rich yellow moong crepes stuffed with paneer.', 'blending', 'frying'],
+            ['pyaz-kachori', 'Rajasthani Pyaz Kachori', 'Street Food & Snacks', '🥟', 40, 'Hard', 440, 8, 52, 22, 'Flaky golden pastry stuffed with spiced caramelized onion filling.', 'kneading', 'frying'],
+            ['khaman-dhokla', 'Spongy Khaman Dhokla', 'Street Food & Snacks', '🟨', 25, 'Easy', 210, 8, 32, 5, 'Soft steamed gram-flour cake drizzled with sweet-tangy tadka.', 'steaming', 'plating'],
+            ['samosa', 'Crispy Aloo Samosa', 'Street Food & Snacks', '🔺', 40, 'Medium', 390, 7, 46, 19, 'Classic triangular flaky pastry filled with spiced potato & peas.', 'kneading', 'frying'],
+
+            // Indo-Chinese & Global (+8)
+            ['spring-rolls', 'Crispy Veg Spring Rolls', 'Indo-Chinese & Global', '🌯', 30, 'Medium', 320, 6, 42, 14, 'Golden thin rolls filled with garlicky stir-fried noodles & veggies.', 'chopping', 'frying'],
+            ['honey-chilli-potato', 'Honey Chilli Potato', 'Indo-Chinese & Global', '🍟', 25, 'Easy', 350, 4, 52, 14, 'Crispy potato fries glazed in sweet, spicy sesame-honey sauce.', 'frying', 'simmering'],
+            ['hot-sour-soup', 'Hot & Sour Soup', 'Indo-Chinese & Global', '🍜', 20, 'Easy', 120, 4, 18, 3, 'Bold tangy-spicy broth loaded with mushrooms, carrot & cabbage.', 'chopping', 'simmering'],
+            ['arrabbiata-pasta', 'Arrabbiata Red Pasta', 'Indo-Chinese & Global', '🍝', 25, 'Easy', 390, 11, 58, 12, 'Al dente penne tossed in fiery garlic-tomato-basil Italian sauce.', 'steaming', 'simmering'],
+            ['crispy-veg-burger', 'Crispy Veg Burger', 'Indo-Chinese & Global', '🍔', 25, 'Easy', 450, 12, 54, 20, 'Golden herb-potato patty inside toasted bun with lettuce & mayo.', 'frying', 'plating'],
+            ['grilled-sandwich', 'Cheesy Grilled Sandwich', 'Indo-Chinese & Global', '🥪', 15, 'Easy', 360, 12, 38, 18, 'Crispy buttered toast overflowing with corn, capsicum & melted cheese.', 'chopping', 'baking'],
+            ['mexican-tacos', 'Crispy Mexican Tacos', 'Indo-Chinese & Global', '🌮', 20, 'Easy', 340, 11, 40, 14, 'Crunchy taco shells stuffed with spiced beans, salsa & sour cream.', 'chopping', 'plating'],
+            ['veg-manchurian', 'Crispy Veg Manchurian', 'Indo-Chinese & Global', '🧆', 30, 'Medium', 370, 8, 46, 16, 'Golden veggie balls tossed in glossy garlic-soy-ginger sauce.', 'frying', 'simmering'],
+
+            // Sweets & Desserts (+8)
+            ['kesar-rasmalai', 'Kesar Rasmalai', 'Sweets & Desserts', '🥛', 40, 'Hard', 340, 10, 42, 14, 'Spongy chenna discs soaked in chilled saffron-pistachio rabri milk.', 'simmering', 'plating'],
+            ['instant-jalebi', 'Crispy Instant Jalebi', 'Sweets & Desserts', '🥨', 25, 'Medium', 390, 4, 68, 12, 'Swirled golden spirals dipped in warm fragrant cardamom syrup.', 'frying', 'simmering'],
+            ['besan-ladoo', 'Ghee Besan Ladoo', 'Sweets & Desserts', '🟡', 30, 'Easy', 360, 8, 42, 18, 'Slow-roasted nutty gram flour balls bound with ghee & elaichi.', 'frying', 'kneading'],
+            ['suji-halwa', 'Golden Suji Halwa', 'Sweets & Desserts', '🍮', 20, 'Easy', 350, 5, 48, 15, 'Rich semolina pudding roasted in pure ghee with saffron & nuts.', 'frying', 'simmering'],
+            ['fruit-custard', 'Chilled Fruit Custard', 'Sweets & Desserts', '🍓', 20, 'Easy', 240, 5, 42, 6, 'Silky vanilla custard loaded with fresh seasonal chopped fruits.', 'chopping', 'simmering'],
+            ['malpua', 'Sweet Rabri Malpua', 'Sweets & Desserts', '🥞', 30, 'Medium', 410, 7, 56, 17, 'Soft ghee-fried sweet pancakes soaked in rose sugar syrup.', 'frying', 'simmering'],
+            ['shahi-tukda', 'Royal Shahi Tukda', 'Sweets & Desserts', '🍞', 25, 'Easy', 430, 8, 52, 21, 'Crisp saffron bread dipped in rabri & garnished with silver varq.', 'frying', 'simmering'],
+            ['kheer', 'Classic Rice Kheer', 'Sweets & Desserts', '🍚', 35, 'Easy', 320, 8, 48, 10, 'Slow-simmered creamy milk rice pudding with elaichi & dry fruits.', 'steaming', 'simmering'],
+
+            // Drinks & Beverages (+6)
+            ['virgin-mojito', 'Fresh Mint Virgin Mojito', 'Drinks & Beverages', '🍹', 5, 'Easy', 85, 0, 21, 0, 'Refreshing sparkling lime & muddled mint cooler with crushed ice.', 'chopping', 'plating'],
+            ['aam-panna', 'Cooling Aam Panna', 'Drinks & Beverages', '🥭', 20, 'Easy', 110, 1, 27, 0, 'Roasted raw mango summer cooler spiced with jeera & kala namak.', 'steaming', 'blending'],
+            ['badam-milk', 'Kesar Badam Milk', 'Drinks & Beverages', '🥛', 20, 'Easy', 220, 7, 26, 9, 'Warm almond-saffron milk simmered with cardamom aur pistachios.', 'blending', 'simmering'],
+            ['mango-lassi', 'Punjabi Mango Lassi', 'Drinks & Beverages', '🥭', 8, 'Easy', 230, 6, 36, 7, 'Thick creamy yogurt blended with ripe sweet alphonso mangoes.', 'blending', 'plating'],
+            ['nimbu-shikanji', 'Masala Nimbu Shikanji', 'Drinks & Beverages', '🍋', 5, 'Easy', 70, 0, 18, 0, 'Zesty lemonade spiked with roasted cumin, mint & black salt.', 'chopping', 'plating'],
+            ['rose-sharbat', 'Chilled Rose Sharbat', 'Drinks & Beverages', '🌹', 5, 'Easy', 130, 2, 28, 1, 'Fragrant rose milk cooler topped with soaked sabja seeds.', 'blending', 'plating'],
+
+            // Regional Indian Specials (+7)
+            ['dal-baati', 'Dal Baati Churma', 'Regional Indian Specials', '🍲', 50, 'Hard', 560, 15, 72, 24, 'Rajasthani roasted ghee baatis with panchmel dal & sweet churma.', 'kneading', 'baking'],
+            ['misal-pav', 'Kolhapuri Misal Pav', 'Regional Indian Specials', '🔥', 35, 'Medium', 410, 14, 52, 16, 'Fiery sprouted moth bean curry topped with farsan, served with pav.', 'steaming', 'simmering'],
+            ['sarson-saag', 'Sarson Ka Saag', 'Regional Indian Specials', '🥬', 45, 'Medium', 290, 9, 28, 15, 'Slow-cooked mustard greens tempered with garlic, ginger & white butter.', 'steaming', 'simmering'],
+            ['dhuska', 'Jharkhandi Dhuska', 'Regional Indian Specials', '🟡', 30, 'Medium', 340, 9, 44, 14, 'Golden puffed rice-lentil fritters paired with aloo chana curry.', 'blending', 'frying'],
+            ['undhiyu', 'Gujarati Undhiyu', 'Regional Indian Specials', '🥘', 50, 'Hard', 380, 10, 42, 18, 'Winter mixed-veggie specialty slow-cooked with muthiya & herbs.', 'chopping', 'simmering'],
+            ['pav-bhaji', 'Mumbai Pav Bhaji', 'Regional Indian Specials', '🧈', 30, 'Easy', 460, 10, 56, 22, 'Buttery spiced mashed veggie curry with crisp toasted pav.', 'steaming', 'frying'],
+            ['vada-pav', 'Authentic Vada Pav', 'Regional Indian Specials', '🍔', 25, 'Easy', 370, 8, 48, 16, 'Crispy batata vada tucked in pav with dry garlic chutney.', 'frying', 'plating'],
+
+            // Breakfast & Healthy Bowls (+6)
+            ['oats-chilla', 'Healthy Oats Chilla', 'Breakfast & Healthy Bowls', '🥞', 15, 'Easy', 210, 9, 28, 6, 'Nutritious savory oat pancakes loaded with spinach, onion & tomato.', 'blending', 'frying'],
+            ['sprouts-bowl', 'Zesty Sprouts Chaat Bowl', 'Breakfast & Healthy Bowls', '🥗', 10, 'Easy', 180, 12, 28, 2, 'Crunchy protein-packed moong sprouts with lime, chaat masala & veggies.', 'chopping', 'plating'],
+            ['avocado-toast', 'Creamy Avocado Toast', 'Breakfast & Healthy Bowls', '🥑', 10, 'Easy', 290, 7, 26, 18, 'Sourdough toast topped with smashed avocado, chilli flakes & lime.', 'chopping', 'baking'],
+            ['smoothie-bowl', 'Berry Banana Smoothie Bowl', 'Breakfast & Healthy Bowls', '🫐', 10, 'Easy', 260, 6, 48, 5, 'Thick chilled berry-banana blend topped with granola & chia seeds.', 'blending', 'plating'],
+            ['masala-upma', 'Soft Rava Upma', 'Breakfast & Healthy Bowls', '🥣', 20, 'Easy', 250, 6, 38, 8, 'Savory roasted semolina breakfast cooked with peas, carrot & ghee.', 'frying', 'simmering'],
+            ['besan-toast', 'Masala Besan Toast', 'Breakfast & Healthy Bowls', '🍞', 15, 'Easy', 270, 10, 34, 10, 'Golden crisp bread slices dipped in spiced gram flour veggie batter.', 'chopping', 'frying'],
+
+            // Breads & Parathas (+6)
+            ['methi-thepla', 'Gujarati Methi Thepla', 'Breads & Parathas', '🫓', 25, 'Easy', 260, 7, 36, 9, 'Soft spiced fenugreek flatbreads ideal for travel & breakfast.', 'kneading', 'frying'],
+            ['amritsari-kulcha', 'Stuffed Amritsari Kulcha', 'Breads & Parathas', '🫓', 35, 'Medium', 390, 9, 54, 15, 'Crispy flaky potato-onion stuffed kulcha brushed with butter.', 'kneading', 'baking'],
+            ['tandoori-roti', 'Tawa Tandoori Roti', 'Breads & Parathas', '🫓', 20, 'Easy', 210, 6, 38, 4, 'Smoky crisp restaurant-style whole wheat roti made on tawa.', 'kneading', 'baking'],
+            ['poori', 'Golden Puffed Puri', 'Breads & Parathas', '🟡', 20, 'Easy', 310, 5, 36, 16, 'Light airy deep-fried wheat puris best paired with aloo sabzi.', 'kneading', 'frying'],
+            ['aloo-paratha', 'Punjabi Aloo Paratha', 'Breads & Parathas', '🫓', 25, 'Easy', 340, 8, 48, 13, 'Classic stuffed potato paratha crisped with generous desi ghee.', 'kneading', 'frying'],
+            ['laccha-paratha', 'Flaky Laccha Paratha', 'Breads & Parathas', '🌀', 25, 'Medium', 360, 7, 46, 16, 'Multi-layered crisp whole wheat paratha brushed with butter.', 'kneading', 'frying'],
+
+            // Soups, Salads & Starters (+6)
+            ['sweet-corn-soup', 'Sweet Corn Veg Soup', 'Soups, Salads & Starters', '🌽', 20, 'Easy', 140, 4, 24, 3, 'Velvety mildly sweet corn soup studded with crisp chopped veggies.', 'steaming', 'simmering'],
+            ['paneer-pakora', 'Crispy Paneer Pakora', 'Soups, Salads & Starters', '🧀', 20, 'Easy', 350, 14, 22, 22, 'Soft spiced paneer slices coated in crunchy ajwain besan batter.', 'marinating', 'frying'],
+            ['hara-bhara-kabab', 'Hara Bhara Kabab', 'Soups, Salads & Starters', '🟢', 25, 'Easy', 240, 9, 28, 10, 'Pan-seared spinach, green pea & potato patties topped with cashew.', 'steaming', 'frying'],
+            ['corn-chaat', 'Butter Masala Corn Chaat', 'Soups, Salads & Starters', '🌽', 10, 'Easy', 190, 5, 28, 7, 'Steamed sweet corn tossed in melted butter, lime & chaat masala.', 'steaming', 'plating'],
+            ['paneer-chilli', 'Indo-Chinese Chilli Paneer', 'Soups, Salads & Starters', '🌶️', 25, 'Medium', 380, 16, 26, 24, 'Crispy paneer cubes tossed with peppers in fiery soy-garlic sauce.', 'frying', 'simmering'],
+            ['gobi-65', 'Crunchy Gobi 65', 'Soups, Salads & Starters', '🥦', 25, 'Easy', 290, 6, 34, 14, 'Crisp spiced cauliflower florets tempered with curry leaves & garlic.', 'marinating', 'frying']
+        ];
+
+        EXTRA_RECIPES.forEach(([id, name, category, emoji, time, difficulty, calories, protein, carbs, fat, description, act1, act2]) => {
+            RECIPES.push({
+                id, name, category, emoji, time, difficulty, calories, protein, carbs, fat, baseServings: 2,
+                description,
+                ingredients: [
+                    { name: 'Primary Fresh Ingredient', qty: 1.5, unit: 'cups' },
+                    { name: 'Signature Spice Mix', qty: 1.5, unit: 'tbsp' },
+                    { name: 'Oil / Ghee / Butter', qty: 2, unit: 'tbsp' },
+                    { name: 'Fresh Garnish & Seasoning', qty: 1, unit: 'tbsp' }
+                ],
+                steps: [
+                    { stage: 'Prep', action: act1, title: `Prepare ${name}`, text: `Sabhi fresh ingredients ko saaf karke ${name} ke hisaab se chop, blend ya marinate karein.`, tip: 'Mise en place (pehle se prep) cooking ko fast banata hai.', timer: 120 },
+                    { stage: 'Cook', action: act2, title: 'Cook to Perfection', text: `Medium flame par aromatic masalon aur seasonings ke saath exact texture aane tak cook karein.`, tip: 'Swad aur flame balance check karte rahein.', timer: 240 },
+                    { stage: 'Serve', action: 'plating', title: 'Garnish & Serve Hot', text: `Fresh garnish aur signature topping ke saath plate karke turant enjoy karein.`, tip: 'Garma-garam serve karne par best aroma milta hai.', timer: 0 }
+                ],
+                tips: [`Freshly ground spices use karne se ${name} ka aroma aur enhance hota hai.`]
+            });
+        });
+
+        // ==================== APP STATE ====================
+        const state = {
+            selectedCategory: 'All',
+            searchQuery: '',
+            favoritesOnly: false,
+            favorites: JSON.parse(localStorage.getItem('swadlab_favs') || '[]'),
+            shoppingList: JSON.parse(localStorage.getItem('swadlab_shop') || '[]'),
+            currentRecipe: null,
+            servings: 2,
+            checkedIngredients: new Set(),
+            completedSteps: new Set(),
+            focusStepIndex: 0
+        };
+
+        const timers = {};
+
+        // ==================== CREATIVE SVG ENGINES ====================
+        function getStudio(cat) {
+            return CATEGORY_STUDIOS[cat] || CATEGORY_STUDIOS['North Indian Curries & Breads'];
+        }
+
+        function renderCardVisual(recipe) {
+            const s = getStudio(recipe.category);
+            return `
+            <svg viewBox="0 0 400 260" class="w-full h-full object-cover card-visual-inner" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="bg-${recipe.id}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${s.bg1}"/>
+                        <stop offset="55%" stop-color="${s.bg2}"/>
+                        <stop offset="100%" stop-color="${s.bg3}"/>
+                    </linearGradient>
+                    <radialGradient id="glow-${recipe.id}" cx="50%" cy="46%" r="48%">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+                        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+                <rect width="400" height="260" fill="url(#bg-${recipe.id})"/>
+                <circle cx="200" cy="128" r="145" fill="url(#glow-${recipe.id})" class="glow-pulse"/>
+
+                <!-- Decorative Table Accents -->
+                <circle cx="52" cy="48" r="2.5" fill="${s.accent}" class="sparkle"/>
+                <circle cx="348" cy="62" r="3" fill="${s.accent}" class="sparkle" style="animation-delay:0.8s"/>
+                <circle cx="322" cy="204" r="2" fill="${s.rim}" class="sparkle" style="animation-delay:1.4s"/>
+
+                <!-- Plate Shadow -->
+                <ellipse cx="200" cy="144" rx="92" ry="78" fill="rgba(0,0,0,0.34)"/>
+                <!-- Outer Plate -->
+                <circle cx="200" cy="134" r="82" fill="${s.plateOuter}"/>
+                <circle cx="200" cy="134" r="74" fill="${s.plateInner}" stroke="${s.rim}" stroke-width="3"/>
+                <circle cx="200" cy="134" r="62" fill="none" stroke="${s.plateOuter}" stroke-opacity="0.25" stroke-dasharray="5 5"/>
+
+                <!-- Rising Steam Wisps -->
+                <path d="M180 62 Q173 48 182 34" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round" fill="none" class="steam-wisp"/>
+                <path d="M202 58 Q210 42 200 28" stroke="rgba(255,255,255,0.65)" stroke-width="3.5" stroke-linecap="round" fill="none" class="steam-wisp-delay"/>
+                <path d="M222 64 Q229 50 220 38" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round" fill="none" class="steam-wisp"/>
+
+                <!-- Garnish Accents -->
+                <ellipse cx="142" cy="176" rx="11" ry="5" transform="rotate(-25 142 176)" fill="#4ADE80" opacity="0.85"/>
+                <ellipse cx="258" cy="96" rx="10" ry="4.5" transform="rotate(30 258 96)" fill="#4ADE80" opacity="0.85"/>
+                <circle cx="264" cy="176" r="5" fill="${s.accent}" opacity="0.9"/>
+
+                <!-- Hero Dish Emoji -->
+                <text x="200" y="156" font-size="76" text-anchor="middle" dominant-baseline="auto">${recipe.emoji}</text>
+
+                <!-- Studio Pill -->
+                <rect x="16" y="16" rx="12" width="128" height="24" fill="${s.pillBg}"/>
+                <text x="80" y="32" font-size="10.5" font-weight="600" fill="${s.textPill}" text-anchor="middle" font-family="Inter, sans-serif">${recipe.category.split(' ')[0].toUpperCase()} • ${recipe.time}M</text>
+            </svg>`;
+        }
+
+        function renderStepVisual(step, recipe, index) {
+            const s = getStudio(recipe.category);
+            const action = (step.action || 'simmering').toLowerCase();
+            let scene = '';
+
+            if (action === 'chopping') {
+                scene = `
+                    <rect x="90" y="138" width="220" height="58" rx="10" fill="#B45309"/>
+                    <rect x="96" y="144" width="208" height="46" rx="7" fill="#D97706"/>
+                    <circle cx="150" cy="166" r="14" fill="#EF4444"/>
+                    <circle cx="182" cy="169" r="11" fill="#22C55E"/>
+                    <rect x="205" y="158" width="22" height="18" rx="4" fill="#F97316"/>
+                    <path d="M230 98 L295 148 L272 152 L222 112 Z" fill="#E5E7EB"/>
+                    <rect x="188" y="84" width="44" height="16" rx="6" transform="rotate(34 188 84)" fill="#241F1C"/>
+                    <text x="200" y="72" font-size="11" font-weight="700" fill="#FEF08A" text-anchor="middle" font-family="Inter, sans-serif">CHOP & PREP</text>`;
+            } else if (action === 'steaming') {
+                scene = `
+                    <rect x="128" y="118" width="144" height="82" rx="16" fill="#475569"/>
+                    <rect x="120" y="110" width="160" height="16" rx="8" fill="#64748B"/>
+                    <circle cx="170" cy="112" r="7" fill="#E0F2FE" class="bubble-1"/>
+                    <circle cx="204" cy="108" r="9" fill="#E0F2FE" class="bubble-2"/>
+                    <circle cx="232" cy="114" r="6" fill="#E0F2FE" class="bubble-1"/>
+                    <path d="M170 90 Q162 72 174 56" stroke="rgba(255,255,255,0.7)" stroke-width="4" stroke-linecap="round" fill="none" class="steam-wisp"/>
+                    <path d="M202 86 Q212 66 198 48" stroke="rgba(255,255,255,0.8)" stroke-width="4" stroke-linecap="round" fill="none" class="steam-wisp-delay"/>
+                    <path d="M232 90 Q240 72 228 58" stroke="rgba(255,255,255,0.65)" stroke-width="3.5" stroke-linecap="round" fill="none" class="steam-wisp"/>`;
+            } else if (action === 'frying') {
+                scene = `
+                    <ellipse cx="200" cy="158" rx="92" ry="30" fill="#1F2937"/>
+                    <rect x="278" y="148" width="76" height="14" rx="7" transform="rotate(-8 278 148)" fill="#111827"/>
+                    <ellipse cx="200" cy="153" rx="78" ry="22" fill="#F59E0B" opacity="0.88"/>
+                    <circle cx="165" cy="150" r="10" fill="#D97706"/>
+                    <circle cx="200" cy="154" r="12" fill="#B45309"/>
+                    <circle cx="234" cy="149" r="9" fill="#D97706"/>
+                    <circle cx="182" cy="136" r="5" fill="#FDE047" class="bubble-1"/>
+                    <circle cx="220" cy="134" r="4" fill="#FEF08A" class="bubble-2"/>
+                    <path d="M168 188 Q200 212 232 188" fill="#EF4444" opacity="0.85" class="glow-pulse"/>`;
+            } else if (action === 'kneading') {
+                scene = `
+                    <ellipse cx="200" cy="162" rx="88" ry="26" fill="#D6D3D1"/>
+                    <ellipse cx="200" cy="154" rx="54" ry="28" fill="#FEF3C7"/>
+                    <rect x="108" y="96" width="184" height="18" rx="9" transform="rotate(-12 108 96)" fill="#B45309"/>
+                    <circle cx="106" cy="116" r="8" fill="#78350F"/>
+                    <circle cx="294" cy="76" r="8" fill="#78350F"/>`;
+            } else if (action === 'blending') {
+                scene = `
+                    <rect x="162" y="168" width="76" height="36" rx="10" fill="#334155"/>
+                    <polygon points="152,82 248,82 232,168 168,168" fill="#E0F2FE" opacity="0.85"/>
+                    <polygon points="160,118 240,118 232,166 168,166" fill="${s.accent}" opacity="0.9"/>
+                    <rect x="148" y="72" width="104" height="12" rx="6" fill="#1E293B"/>
+                    <circle cx="200" cy="142" r="14" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="10 8" class="steam-wisp"/>`;
+            } else if (action === 'marinating') {
+                scene = `
+                    <path d="M120 128 C120 198 280 198 280 128 Z" fill="#F8FAFC" stroke="${s.plateOuter}" stroke-width="5"/>
+                    <ellipse cx="200" cy="128" rx="80" ry="18" fill="${s.accent}" opacity="0.9"/>
+                    <circle cx="176" cy="126" r="9" fill="#B91C1C"/>
+                    <circle cx="204" cy="129" r="10" fill="#F59E0B"/>
+                    <circle cx="228" cy="124" r="8" fill="#15803D"/>`;
+            } else if (action === 'baking') {
+                scene = `
+                    <rect x="112" y="76" width="176" height="128" rx="16" fill="#1F2937"/>
+                    <rect x="128" y="102" width="144" height="86" rx="10" fill="#7C2D12"/>
+                    <rect x="134" y="108" width="132" height="74" rx="8" fill="#EA580C" opacity="0.65" class="glow-pulse"/>
+                    <ellipse cx="200" cy="156" rx="48" ry="18" fill="#FDE68A"/>`;
+            } else if (action === 'plating') {
+                scene = `
+                    <circle cx="200" cy="136" r="68" fill="${s.plateOuter}"/>
+                    <circle cx="200" cy="136" r="60" fill="${s.plateInner}"/>
+                    <text x="200" y="156" font-size="60" text-anchor="middle">${recipe.emoji}</text>
+                    <circle cx="132" cy="82" r="4" fill="#FDE047" class="sparkle"/>
+                    <circle cx="268" cy="86" r="3.5" fill="#FDE047" class="sparkle" style="animation-delay:0.6s"/>`;
+            } else {
+                // simmering
+                scene = `
+                    <path d="M126 126 C126 202 274 202 274 126 Z" fill="#9A3412"/>
+                    <ellipse cx="200" cy="126" rx="74" ry="16" fill="#C2410C"/>
+                    <ellipse cx="200" cy="126" rx="64" ry="11" fill="${s.accent}"/>
+                    <circle cx="180" cy="124" r="5" fill="#FEF08A" class="bubble-1"/>
+                    <circle cx="220" cy="126" r="4" fill="#FEF08A" class="bubble-2"/>
+                    <path d="M185 100 Q178 82 188 68" stroke="rgba(255,255,255,0.65)" stroke-width="3.5" stroke-linecap="round" fill="none" class="steam-wisp"/>
+                    <path d="M216 98 Q224 80 214 66" stroke="rgba(255,255,255,0.6)" stroke-width="3" stroke-linecap="round" fill="none" class="steam-wisp-delay"/>`;
+            }
+
+            return `
+            <svg viewBox="0 0 400 225" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="st-${recipe.id}-${index}" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="${s.bg1}"/>
+                        <stop offset="100%" stop-color="${s.bg3}"/>
+                    </linearGradient>
+                </defs>
+                <rect width="400" height="225" fill="url(#st-${recipe.id}-${index})"/>
+                ${scene}
+                <rect x="14" y="14" rx="11" width="124" height="24" fill="${s.pillBg}"/>
+                <text x="76" y="30" font-size="10.5" font-weight="700" fill="${s.textPill}" text-anchor="middle" font-family="Inter, sans-serif">STEP ${index + 1} • ${step.stage.toUpperCase()}</text>
+            </svg>`;
+        }
+
+        // ==================== UTILITIES ====================
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('opacity-0', 'pointer-events-none');
+            t.classList.add('opacity-100');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                t.classList.remove('opacity-100');
+                t.classList.add('opacity-0', 'pointer-events-none');
+            }, 2400);
+        }
+
+        function formatQty(qty, base, target) {
+            const val = (qty / base) * target;
+            if (Number.isInteger(val)) return val;
+            return parseFloat(val.toFixed(2));
+        }
+
+        function formatTimer(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function playBeep() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, ctx.currentTime);
+                gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.45);
+            } catch (e) {}
+        }
+
+        function launchConfetti() {
+            const colors = ['#C8553D', '#D98E04', '#4A6B53', '#F59E0B', '#EC4899', '#3B82F6'];
+            for (let i = 0; i < 48; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece';
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.backgroundColor = colors[i % colors.length];
+                el.style.animationDelay = (Math.random() * 0.7) + 's';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 3500);
+            }
+        }
+
+        // ==================== FILTERS & HOME VIEW ====================
+        function renderCategoryPills() {
+            const container = document.getElementById('category-pills');
+            container.innerHTML = CATEGORIES.map(cat => {
+                const active = state.selectedCategory === cat;
+                return `<button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+                    class="whitespace-nowrap px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${active ? 'bg-charcoal text-white shadow-sm' : 'bg-white border border-stone-200 text-charcoal hover:bg-creamDark'}">
+                    ${cat}
+                </button>`;
+            }).join('');
+        }
+
+        function selectCategory(cat) {
+            state.selectedCategory = cat;
+            renderCategoryPills();
+            applyFilters();
+        }
+
+        function toggleFavoritesFilter() {
+            state.favoritesOnly = !state.favoritesOnly;
+            const icon = document.getElementById('fav-filter-icon');
+            const btn = document.getElementById('fav-filter-btn');
+            icon.textContent = state.favoritesOnly ? '❤️' : '🤍';
+            btn.classList.toggle('border-terracotta', state.favoritesOnly);
+            applyFilters();
+        }
+
+        function resetFilters() {
+            state.selectedCategory = 'All';
+            state.searchQuery = '';
+            state.favoritesOnly = false;
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-input-mobile').value = '';
+            document.getElementById('difficulty-filter').value = 'All';
+            document.getElementById('time-filter').value = '999';
+            document.getElementById('fav-filter-icon').textContent = '🤍';
+            document.getElementById('fav-filter-btn').classList.remove('border-terracotta');
+            renderCategoryPills();
+            applyFilters();
+        }
+
+        function applyFilters() {
+            const q = state.searchQuery.trim().toLowerCase();
+            const diff = document.getElementById('difficulty-filter').value;
+            const maxTime = parseInt(document.getElementById('time-filter').value, 10);
+
+            const filtered = RECIPES.filter(r => {
+                if (state.selectedCategory !== 'All' && r.category !== state.selectedCategory) return false;
+                if (state.favoritesOnly && !state.favorites.includes(r.id)) return false;
+                if (diff !== 'All' && r.difficulty !== diff) return false;
+                if (r.time > maxTime) return false;
+                if (q && !(r.name.toLowerCase().includes(q) || r.category.toLowerCase().includes(q) || r.description.toLowerCase().includes(q))) return false;
+                return true;
+            });
+
+            document.getElementById('result-count').textContent = filtered.length;
+            const grid = document.getElementById('recipe-grid');
+            const empty = document.getElementById('empty-state');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            grid.innerHTML = filtered.map(r => {
+                const isFav = state.favorites.includes(r.id);
+                return `
+                <article class="recipe-card bg-white rounded-3xl overflow-hidden border border-stone-200/80 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col cursor-pointer" onclick="openRecipe('${r.id}')">
+                    <div class="relative aspect-[16/10] overflow-hidden bg-stone-900">
+                        ${renderCardVisual(r)}
+                        <button onclick="event.stopPropagation(); toggleFavorite('${r.id}')"
+                            class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow hover:scale-110 transition-transform"
+                            title="Save Recipe">${isFav ? '❤️' : '🤍'}</button>
+                    </div>
+                    <div class="p-5 flex-1 flex flex-col">
+                        <div class="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-charcoalLight mb-1.5">
+                            <span class="truncate">${r.category}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-creamDark text-charcoal">${r.difficulty}</span>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-charcoal mb-1.5">${r.name}</h3>
+                        <p class="text-xs sm:text-sm text-charcoalLight line-clamp-2 mb-4 flex-1">${r.description}</p>
+                        <div class="flex items-center justify-between pt-3 border-t border-stone-100 text-xs font-medium text-charcoalLight">
+                            <span>⏱ ${r.time} min</span>
+                            <span>🔥 ${r.calories} kcal</span>
+                            <span class="text-terracotta font-semibold">Cook →</span>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function updateBadges() {
+            document.getElementById('fav-count').textContent = state.favorites.length;
+            document.getElementById('shop-count').textContent = state.shoppingList.length;
+        }
+
+        function toggleFavorite(id) {
+            const idx = state.favorites.indexOf(id);
+            if (idx >= 0) {
+                state.favorites.splice(idx, 1);
+                showToast('Removed from Saved');
+            } else {
+                state.favorites.push(id);
+                showToast('Saved to Favorites ❤️');
+            }
+            localStorage.setItem('swadlab_favs', JSON.stringify(state.favorites));
+            updateBadges();
+            applyFilters();
+            if (state.currentRecipe && state.currentRecipe.id === id) {
+                updateDetailFavBtn();
+            }
+        }
+
+        function toggleCurrentFavorite() {
+            if (state.currentRecipe) toggleFavorite(state.currentRecipe.id);
+        }
+
+        function updateDetailFavBtn() {
+            const btn = document.getElementById('detail-fav-btn');
+            const isFav = state.favorites.includes(state.currentRecipe.id);
+            btn.innerHTML = `<span>${isFav ? '❤️' : '🤍'}</span> ${isFav ? 'Saved' : 'Save'}`;
+        }
+
+        // ==================== DETAIL VIEW ====================
+        function showHomeView() {
+            document.getElementById('detail-view').classList.add('hidden');
+            document.getElementById('home-view').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openRecipe(id) {
+            const r = RECIPES.find(item => item.id === id);
+            if (!r) return;
+            state.currentRecipe = r;
+            state.servings = r.baseServings;
+            state.checkedIngredients.clear();
+            state.completedSteps.clear();
+
+            document.getElementById('home-view').classList.add('hidden');
+            document.getElementById('detail-view').classList.remove('hidden');
+            updateDetailFavBtn();
+            renderDetailHero();
+            renderIngredients();
+            renderSteps();
+            document.getElementById('chef-tips-list').innerHTML = r.tips.map(t => `<li class="flex gap-2"><span>•</span><span>${t}</span></li>`).join('');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderDetailHero() {
+            const r = state.currentRecipe;
+            document.getElementById('detail-hero').innerHTML = `
+                <div class="lg:col-span-5 rounded-2xl overflow-hidden aspect-[16/10] bg-stone-900">${renderCardVisual(r)}</div>
+                <div class="lg:col-span-7 flex flex-col justify-center">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-terracotta mb-1">${r.category}</span>
+                    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mb-2">${r.name}</h1>
+                    <p class="text-sm text-charcoalLight leading-relaxed mb-5">${r.description}</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+                        <div class="p-3 rounded-2xl bg-cream text-center"><p class="text-[11px] text-charcoalLight">Time</p><p class="font-bold text-sm">⏱ ${r.time}m</p></div>
+                        <div class="p-3 rounded-2xl bg-cream text-center"><p class="text-[11px] text-charcoalLight">Level</p><p class="font-bold text-sm">${r.difficulty}</p></div>
+                        <div class="p-3 rounded-2xl bg-cream text-center"><p class="text-[11px] text-charcoalLight">Calories</p><p class="font-bold text-sm">🔥 ${r.calories}</p></div>
+                        <div class="p-3 rounded-2xl bg-cream text-center"><p class="text-[11px] text-charcoalLight">Steps</p><p class="font-bold text-sm">${r.steps.length} stages</p></div>
+                    </div>
+                    <div class="flex flex-wrap gap-3 text-xs font-medium text-charcoalLight">
+                        <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800">Protein: ${r.protein}g</span>
+                        <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800">Carbs: ${r.carbs}g</span>
+                        <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-800">Fat: ${r.fat}g</span>
+                    </div>
+                </div>`;
+        }
+
+        function adjustServings(delta) {
+            state.servings = Math.max(1, Math.min(10, state.servings + delta));
+            document.getElementById('serving-count').textContent = state.servings;
+            renderIngredients();
+        }
+
+        function renderIngredients() {
+            const r = state.currentRecipe;
+            document.getElementById('serving-count').textContent = state.servings;
+            document.getElementById('ing-checked-badge').textContent = `${state.checkedIngredients.size}/${r.ingredients.length} ready`;
+            document.getElementById('ingredients-list').innerHTML = r.ingredients.map((ing, i) => {
+                const checked = state.checkedIngredients.has(i);
+                const qty = formatQty(ing.qty, r.baseServings, state.servings);
+                return `
+                <li onclick="toggleIngredient(${i})" class="flex items-center gap-3 p-2.5 rounded-xl border ${checked ? 'bg-emerald-50/70 border-emerald-200' : 'bg-cream/60 border-transparent hover:border-stone-200'} cursor-pointer transition-colors">
+                    <span class="w-5 h-5 rounded-md border flex items-center justify-center text-xs ${checked ? 'bg-sage border-sage text-white' : 'bg-white border-stone-300'}">${checked ? '✓' : ''}</span>
+                    <span class="flex-1 text-sm ${checked ? 'line-through text-charcoalLight' : 'text-charcoal font-medium'}">${ing.name}</span>
+                    <span class="text-xs font-bold text-terracotta">${qty} ${ing.unit}</span>
+                </li>`;
+            }).join('');
+        }
+
+        function toggleIngredient(i) {
+            if (state.checkedIngredients.has(i)) state.checkedIngredients.delete(i);
+            else state.checkedIngredients.add(i);
+            renderIngredients();
+        }
+
+        function renderSteps() {
+            const r = state.currentRecipe;
+            const pct = Math.round((state.completedSteps.size / r.steps.length) * 100);
+            document.getElementById('cooking-progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-label').textContent = `${pct}% complete`;
+
+            document.getElementById('steps-list').innerHTML = r.steps.map((step, i) => {
+                const done = state.completedSteps.has(i);
+                const tid = `${r.id}-step-${i}`;
+                return `
+                <div class="rounded-2xl border ${done ? 'border-sage/50 bg-emerald-50/30' : 'border-stone-200 bg-cream/40'} overflow-hidden transition-all">
+                    <div class="grid grid-cols-1 md:grid-cols-12">
+                        <div class="md:col-span-5 aspect-[16/9] md:aspect-auto bg-stone-900 overflow-hidden cursor-pointer" onclick="startFocusMode(${i})">
+                            ${renderStepVisual(step, r, i)}
+                        </div>
+                        <div class="md:col-span-7 p-4 sm:p-5 flex flex-col justify-between gap-3">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-terracotta">Step ${i + 1} • ${step.stage}</span>
+                                    <button onclick="toggleStepDone(${i})" class="px-2.5 py-1 rounded-full text-xs font-semibold ${done ? 'bg-sage text-white' : 'bg-white border border-stone-200 text-charcoal hover:bg-creamDark'} transition-colors">
+                                        ${done ? '✓ Done' : 'Mark Done'}
+                                    </button>
+                                </div>
+                                <h3 class="font-serif text-lg font-bold text-charcoal mb-1">${step.title}</h3>
+                                <p class="text-sm text-charcoalLight leading-relaxed">${step.text}</p>
+                                ${step.tip ? `<p class="mt-2.5 text-xs bg-amber-50 border border-amber-200/70 text-amber-900 px-3 py-2 rounded-xl">💡 <strong>Tip:</strong> ${step.tip}</p>` : ''}
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-stone-200/60">
+                                ${step.timer > 0 ? `
+                                <button id="timer-btn-${tid}" onclick="toggleStepTimer('${tid}', ${step.timer})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-charcoal text-white text-xs font-semibold hover:bg-terracotta transition-colors">
+                                    ⏱ Start ${formatTimer(step.timer)}
+                                </button>` : `<span class="text-[11px] text-charcoalLight">No timer needed</span>`}
+                                <button onclick="startFocusMode(${i})" class="text-xs font-semibold text-terracotta hover:underline">Focus Step →</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleStepDone(i) {
+            if (state.completedSteps.has(i)) state.completedSteps.delete(i);
+            else state.completedSteps.add(i);
+            renderSteps();
+        }
+
+        function toggleStepTimer(tid, duration) {
+            const btn = document.getElementById(`timer-btn-${tid}`);
+            if (timers[tid]) {
+                clearInterval(timers[tid].interval);
+                delete timers[tid];
+                if (btn) btn.textContent = `⏱ Start ${formatTimer(duration)}`;
+                return;
+            }
+            let remaining = duration;
+            timers[tid] = {
+                interval: setInterval(() => {
+                    remaining--;
+                    if (btn) btn.textContent = `⏸ ${formatTimer(Math.max(0, remaining))}`;
+                    if (remaining <= 0) {
+                        clearInterval(timers[tid].interval);
+                        delete timers[tid];
+                        if (btn) btn.textContent = '✓ Timer Done!';
+                        playBeep();
+                        showToast('⏰ Step timer finished!');
+                    }
+                }, 1000)
+            };
+        }
+
+        // ==================== FOCUS MODE ====================
+        function startFocusMode(index) {
+            if (!state.currentRecipe) return;
+            state.focusStepIndex = index;
+            document.getElementById('focus-modal').classList.remove('hidden');
+            document.getElementById('focus-complete').classList.add('hidden');
+            document.getElementById('focus-body').classList.remove('hidden');
+            document.getElementById('focus-nav').classList.remove('hidden');
+            renderFocusStep();
+        }
+
+        function closeFocusMode() {
+            document.getElementById('focus-modal').classList.add('hidden');
+        }
+
+        function renderFocusStep() {
+            const r = state.currentRecipe;
+            const i = state.focusStepIndex;
+            const step = r.steps[i];
+            document.getElementById('focus-recipe-name').textContent = r.name;
+            document.getElementById('focus-step-counter').textContent = `Step ${i + 1} of ${r.steps.length}`;
+            document.getElementById('focus-progress-bar').style.width = `${((i + 1) / r.steps.length) * 100}%`;
+            document.getElementById('focus-prev-btn').disabled = i === 0;
+            document.getElementById('focus-next-btn').textContent = i === r.steps.length - 1 ? 'Finish Dish 🎉' : 'Next Step →';
+
+            document.getElementById('focus-body').innerHTML = `
+                <div class="rounded-2xl overflow-hidden aspect-[16/9] bg-stone-900 mb-5 shadow-md">${renderStepVisual(step, r, i)}</div>
+                <span class="inline-block px-3 py-1 rounded-full bg-terracotta/10 text-terracotta text-xs font-bold uppercase tracking-wider mb-2">${step.stage}</span>
+                <h3 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal mb-2">${step.title}</h3>
+                <p class="text-sm sm:text-base text-charcoalLight leading-relaxed mb-4">${step.text}</p>
+                ${step.tip ? `<div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900">💡 <strong>Chef Tip:</strong> ${step.tip}</div>` : ''}`;
+        }
+
+        function changeFocusStep(delta) {
+            const r = state.currentRecipe;
+            const next = state.focusStepIndex + delta;
+            if (next >= r.steps.length) {
+                r.steps.forEach((_, idx) => state.completedSteps.add(idx));
+                renderSteps();
+                document.getElementById('focus-body').classList.add('hidden');
+                document.getElementById('focus-nav').classList.add('hidden');
+                document.getElementById('focus-complete').classList.remove('hidden');
+                playBeep();
+                launchConfetti();
+                return;
+            }
+            if (next >= 0) {
+                state.focusStepIndex = next;
+                renderFocusStep();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (document.getElementById('focus-modal').classList.contains('hidden')) return;
+            if (e.key === 'ArrowRight') changeFocusStep(1);
+            if (e.key === 'ArrowLeft') changeFocusStep(-1);
+            if (e.key === 'Escape') closeFocusMode();
+        });
+
+        // ==================== SHOPPING LIST ====================
+        function addMissingToShoppingList() {
+            const r = state.currentRecipe;
+            let added = 0;
+            r.ingredients.forEach((ing, i) => {
+                if (!state.checkedIngredients.has(i)) {
+                    const qty = formatQty(ing.qty, r.baseServings, state.servings);
+                    state.shoppingList.push(`${ing.name} (${qty} ${ing.unit}) — ${r.name}`);
+                    added++;
+                }
+            });
+            localStorage.setItem('swadlab_shop', JSON.stringify(state.shoppingList));
+            updateBadges();
+            showToast(added > 0 ? `Added ${added} items to Shopping List 🛒` : 'All ingredients already ready!');
+        }
+
+        function openShoppingDrawer() {
+            renderShoppingList();
+            document.getElementById('shopping-drawer-backdrop').classList.remove('hidden');
+            document.getElementById('shopping-drawer').classList.remove('translate-x-full');
+        }
+
+        function closeShoppingDrawer() {
+            document.getElementById('shopping-drawer-backdrop').classList.add('hidden');
+            document.getElementById('shopping-drawer').classList.add('translate-x-full');
+        }
+
+        function renderShoppingList() {
+            const body = document.getElementById('shopping-list-body');
+            if (state.shoppingList.length === 0) {
+                body.innerHTML = `<div class="text-center py-12 text-charcoalLight text-sm">Your shopping list is empty.</div>`;
+                return;
+            }
+            body.innerHTML = state.shoppingList.map((item, i) => `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-cream text-xs sm:text-sm">
+                    <span class="flex-1 text-charcoal">${item}</span>
+                    <button onclick="removeShoppingItem(${i})" class="text-stone-400 hover:text-terracotta font-bold">✕</button>
+                </div>`).join('');
+        }
+
+        function removeShoppingItem(i) {
+            state.shoppingList.splice(i, 1);
+            localStorage.setItem('swadlab_shop', JSON.stringify(state.shoppingList));
+            updateBadges();
+            renderShoppingList();
+        }
+
+        function clearShoppingList() {
+            state.shoppingList = [];
+            localStorage.setItem('swadlab_shop', JSON.stringify(state.shoppingList));
+            updateBadges();
+            renderShoppingList();
+            showToast('Shopping list cleared');
+        }
+
+        function copyShoppingList() {
+            if (state.shoppingList.length === 0) return showToast('Nothing to copy');
+            const text = state.shoppingList.join('\n');
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('List copied to clipboard!');
+        }
+
+        // ==================== BOOK YOUR AD / CONTACT MODAL ====================
+        function openAdModal(defaultPlan) {
+            const modal = document.getElementById('ad-modal');
+            modal.classList.remove('hidden');
+            if (defaultPlan) {
+                const select = document.getElementById('ad-plan');
+                for (let opt of select.options) {
+                    if (opt.value.toLowerCase().includes(defaultPlan.split(' ')[0].toLowerCase())) {
+                        select.value = opt.value;
+                        break;
+                    }
+                }
+            }
+        }
+
+        function closeAdModal() {
+            document.getElementById('ad-modal').classList.add('hidden');
+        }
+
+        function selectAdPlan(planValue) {
+            document.getElementById('ad-plan').value = planValue;
+            showToast(`Selected: ${planValue.split('—')[0].trim()}`);
+        }
+
+        function copyAdEmail() {
+            const ta = document.createElement('textarea');
+            ta.value = 'info.ifrolic@gmail.com';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast('Email copied: info.ifrolic@gmail.com');
+        }
+
+        function submitAdBooking(e) {
+            e.preventDefault();
+            const name = document.getElementById('ad-name').value.trim();
+            const email = document.getElementById('ad-email').value.trim();
+            const phone = document.getElementById('ad-phone').value.trim() || 'Not provided';
+            const plan = document.getElementById('ad-plan').value;
+            const message = document.getElementById('ad-message').value.trim();
+
+            const subject = encodeURIComponent(`Ad Booking Request from ${name} — SwadLab`);
+            const body = encodeURIComponent(
+                `Hello SwadLab Team,\n\nI would like to book an advertisement slot.\n\n` +
+                `Name / Brand: ${name}\n` +
+                `Email: ${email}\n` +
+                `Phone / WhatsApp: ${phone}\n` +
+                `Selected Ad Slot & Pricing: ${plan}\n\n` +
+                `Requirement Details:\n${message}\n\nRegards,\n${name}`
+            );
+
+            window.location.href = `mailto:info.ifrolic@gmail.com?subject=${subject}&body=${body}`;
+            showToast('Opening your email app to send to info.ifrolic@gmail.com');
+            closeAdModal();
+        }
+
+        function closeLeftAdPopup() {
+            const popup = document.getElementById('left-ad-popup');
+            if (popup) popup.classList.add('hidden');
+        }
+
+        // ==================== INIT ====================
+        function initApp() {
+            renderCategoryPills();
+            updateBadges();
+            applyFilters();
+
+            const syncSearch = (val) => {
+                state.searchQuery = val;
+                document.getElementById('search-input').value = val;
+                document.getElementById('search-input-mobile').value = val;
+                applyFilters();
+            };
+            document.getElementById('search-input').addEventListener('input', e => syncSearch(e.target.value));
+            document.getElementById('search-input-mobile').addEventListener('input', e => syncSearch(e.target.value));
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
